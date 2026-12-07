@@ -4,307 +4,513 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Report Submitted — TerpBikeTrack</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Nunito for soft, approachable UI -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            margin: 0;
-            padding: 0;
             overflow: hidden;
             user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            background-color: #FAF7F2;
+            color: #1E1E1E;
+            margin: 0;
         }
-        .font-display { font-family: 'Space Grotesk', sans-serif; }
 
-        @keyframes impactShake {
-            0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-            12%  { transform: translate(-14px, 10px) rotate(-1.2deg) scale(1.02); }
-            24%  { transform: translate(14px, -9px) rotate(1.1deg) scale(1.02); }
-            36%  { transform: translate(-10px, -7px) rotate(-0.8deg) scale(1.01); }
-            48%  { transform: translate(9px, 8px) rotate(0.7deg) scale(1.01); }
-            60%  { transform: translate(-6px, 4px) rotate(-0.4deg) scale(1); }
-            75%  { transform: translate(4px, -3px) rotate(0.2deg) scale(1); }
-            88%  { transform: translate(-2px, 2px) rotate(-0.1deg) scale(1); }
-            100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        .font-friendly {
+            font-family: 'Nunito', sans-serif;
         }
-        .animate-shake { animation: impactShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
 
-        @keyframes shockwaveExpand {
-            0%   { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; border-width: 14px; }
-            100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; border-width: 1px; }
+        /* Soft warm campus daylight ambiance */
+        @keyframes warmDaylight {
+            0%, 100% { background-color: #FAF7F2; }
+            50% { background-color: #F6EFE6; }
         }
-        .shockwave-ring {
-            position: absolute; top: 50%; left: 50%; width: 240px; height: 240px;
-            border-radius: 9999px; border-style: solid; border-color: rgba(255,255,255,0.85);
-            pointer-events: none; opacity: 0;
+        .animate-warm-bg { animation: warmDaylight 10s ease-in-out infinite; }
+
+        /* Gentle turtle waddle while walking */
+        @keyframes turtleWaddle {
+            0%, 100% { transform: rotate(-2deg) translateY(0px); }
+            50% { transform: rotate(2.5deg) translateY(-4px); }
         }
-        .shockwave-active { animation: shockwaveExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .shockwave-secondary { animation: shockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards; border-color: rgba(254,202,202,0.6); }
+        .turtle-walking {
+            animation: turtleWaddle 0.52s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
 
-        @keyframes impactFlash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
-        .flash-active { animation: impactFlash 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        /* Happy little hop upon reaching the bicycle */
+        @keyframes happyBounce {
+            0% { transform: scale(1) translateY(0); }
+            35% { transform: scale(1.06, 0.94) translateY(3px); }
+            70% { transform: scale(0.96, 1.05) translateY(-12px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        .turtle-happy {
+            animation: happyBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform-origin: center bottom;
+        }
 
-        @keyframes wheelSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .wheel-spinning { transform-origin: center; transform-box: fill-box; animation: wheelSpin 1.4s linear infinite; }
-        .wheel-paused { animation-play-state: paused; }
+        /* Friendly bike welcome tilt */
+        @keyframes bikeHello {
+            0% { transform: rotate(0deg) scale(1); }
+            35% { transform: rotate(-3.5deg) scale(1.03); }
+            70% { transform: rotate(2deg) scale(1.01); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .bike-happy {
+            animation: bikeHello 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform-origin: center bottom;
+        }
+
+        /* Gentle ambient floating glow */
+        @keyframes softFloat {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.55; }
+            50% { transform: translateY(-10px) scale(1.05); opacity: 0.85; }
+        }
+        .soft-bokeh { animation: softFloat 6s ease-in-out infinite; }
 
         @keyframes fadeInUp {
             0% { opacity: 0; transform: translateY(10px); }
             100% { opacity: 1; transform: translateY(0); }
         }
         .fade-in-up { animation: fadeInUp 0.4s ease forwards; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .turtle-walking, .turtle-happy, .bike-happy, .animate-warm-bg, .soft-bokeh {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-white antialiased">
+<body class="relative w-screen h-screen overflow-hidden animate-warm-bg">
 
-    <main id="stage" class="relative w-screen h-screen overflow-hidden flex items-center justify-center bg-slate-950 transition-colors duration-300">
+    <!-- Main Scene Container -->
+    <main id="sceneContainer" class="relative w-full h-full flex flex-col items-center justify-center overflow-hidden">
 
-        <div class="absolute inset-0 pointer-events-none opacity-15"
-             style="background-image: radial-gradient(rgba(255,255,255,0.35) 1px, transparent 1px); background-size: 32px 32px;"></div>
+        <!-- Warm Soft Radial Backdrop Highlight -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,253,249,0.95)_0%,rgba(250,247,242,0.55)_52%,rgba(236,227,213,0.75)_100%)] pointer-events-none z-0"></div>
 
-        <div id="vignette" class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_20%,rgba(0,0,0,0.65)_100%)] transition-opacity duration-500"></div>
+        <!-- Soft Ambient Bokeh Circles -->
+        <div class="absolute top-[14%] left-[12%] w-40 h-40 rounded-full bg-[#FFD200]/10 blur-2xl soft-bokeh pointer-events-none z-0"></div>
+        <div class="absolute top-[20%] right-[14%] w-48 h-48 rounded-full bg-[#C8102E]/10 blur-2xl soft-bokeh pointer-events-none z-0" style="animation-delay: 2s;"></div>
 
-        <header class="absolute top-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/15 shadow-lg">
-            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-            <span id="statusText" class="text-xs font-semibold tracking-widest uppercase text-white/90">Sending your report...</span>
-        </header>
+        <!-- Soft, Painterly McKeldin Library Background Illustration -->
+        <div class="absolute bottom-[30vh] left-1/2 -translate-x-1/2 w-[145vw] min-w-[780px] max-w-[1320px] pointer-events-none z-0 opacity-45 select-none" aria-hidden="true">
+            <svg viewBox="0 0 900 320" class="w-full h-auto block" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="95" cy="235" r="58" fill="#D5DEC8"/>
+                <circle cx="145" cy="250" r="46" fill="#C8D4B8"/>
+                <circle cx="805" cy="235" r="58" fill="#D5DEC8"/>
+                <circle cx="755" cy="250" r="46" fill="#C8D4B8"/>
 
-        <div id="flashOverlay" class="absolute inset-0 bg-white pointer-events-none opacity-0 z-30"></div>
-        <div id="shockwave1" class="shockwave-ring z-20"></div>
-        <div id="shockwave2" class="shockwave-ring z-20"></div>
-        <canvas id="particleCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+                <rect x="424" y="38" width="52" height="58" rx="4" fill="#F7F2EA" stroke="#DFD4C4" stroke-width="2"/>
+                <path d="M422 40 C422 16 478 16 478 40 Z" fill="#C9B79E"/>
+                <line x1="450" y1="8" x2="450" y2="20" stroke="#B8A387" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="450" cy="64" r="13" fill="#FFFDF9" stroke="#C8A96E" stroke-width="2"/>
+                <line x1="450" y1="64" x2="450" y2="56" stroke="#8C7B6B" stroke-width="2" stroke-linecap="round"/>
+                <line x1="450" y1="64" x2="456" y2="67" stroke="#8C7B6B" stroke-width="2" stroke-linecap="round"/>
 
-        <div id="rectLeft"
-             class="absolute top-1/2 left-0 -translate-y-1/2 w-[50vw] h-36 sm:h-44 md:h-52 bg-neutral-950 border-y border-r border-white/20 shadow-[20px_0_60px_rgba(0,0,0,0.85)] z-10 flex items-center justify-end pr-4 sm:pr-6 will-change-transform"
-             style="transform: translate3d(-100%, -50%, 0);">
-            <div class="flex items-center gap-1.5 opacity-40">
-                <div class="w-1.5 h-16 sm:h-24 bg-white/40 rounded-full"></div>
-                <div class="w-2.5 h-20 sm:h-28 bg-red-500 rounded-full"></div>
-            </div>
-        </div>
+                <polygon points="180,130 245,92 655,92 720,130" fill="#D8C8B4"/>
+                <rect x="235" y="88" width="430" height="8" rx="2" fill="#F4EEE4" stroke="#DDD2C2" stroke-width="1.5"/>
 
-        <div id="rectRight"
-             class="absolute top-1/2 right-0 -translate-y-1/2 w-[50vw] h-36 sm:h-44 md:h-52 bg-neutral-950 border-y border-l border-white/20 shadow-[-20px_0_60px_rgba(0,0,0,0.85)] z-10 flex items-center justify-start pl-4 sm:pl-6 will-change-transform"
-             style="transform: translate3d(100%, -50%, 0);">
-            <div class="flex items-center gap-1.5 opacity-40">
-                <div class="w-2.5 h-20 sm:h-28 bg-red-500 rounded-full"></div>
-                <div class="w-1.5 h-16 sm:h-24 bg-white/40 rounded-full"></div>
-            </div>
-        </div>
+                <rect x="170" y="130" width="560" height="162" rx="4" fill="#D68C84"/>
+                <line x1="170" y1="184" x2="730" y2="184" stroke="#E9DFD2" stroke-width="3"/>
+                <line x1="170" y1="238" x2="730" y2="238" stroke="#E9DFD2" stroke-width="3"/>
 
-        <div id="bikeWrapper" class="relative z-20 flex flex-col items-center justify-center will-change-transform transition-transform duration-150">
-            <div id="bikeShadow" class="absolute -bottom-3 w-48 sm:w-64 h-4 bg-black/50 rounded-full blur-md transition-all duration-300"></div>
-
-            <svg id="bicycleSvg" class="w-56 sm:w-72 md:w-80 h-auto drop-shadow-[0_10px_25px_rgba(0,0,0,0.65)]" viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <g id="rearWheel" class="wheel-spinning">
-                    <circle cx="72" cy="126" r="46" stroke="#F8FAFC" stroke-width="6"/>
-                    <circle cx="72" cy="126" r="39" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
-                    <line x1="72" y1="80" x2="72" y2="172" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <line x1="26" y1="126" x2="118" y2="126" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <line x1="39.5" y1="93.5" x2="104.5" y2="158.5" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <line x1="104.5" y1="93.5" x2="39.5" y2="158.5" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <circle cx="72" cy="126" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+                <g fill="#F8F4EC" stroke="#C57A72" stroke-width="1.5">
+                    <rect x="200" y="146" width="22" height="28" rx="2"/>
+                    <rect x="242" y="146" width="22" height="28" rx="2"/>
+                    <rect x="284" y="146" width="22" height="28" rx="2"/>
+                    <rect x="200" y="198" width="22" height="28" rx="2"/>
+                    <rect x="242" y="198" width="22" height="28" rx="2"/>
+                    <rect x="284" y="198" width="22" height="28" rx="2"/>
+                    <rect x="200" y="250" width="22" height="28" rx="2"/>
+                    <rect x="242" y="250" width="22" height="28" rx="2"/>
+                    <rect x="284" y="250" width="22" height="28" rx="2"/>
                 </g>
-                <g id="frontWheel" class="wheel-spinning">
-                    <circle cx="248" cy="126" r="46" stroke="#F8FAFC" stroke-width="6"/>
-                    <circle cx="248" cy="126" r="39" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
-                    <line x1="248" y1="80" x2="248" y2="172" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <line x1="202" y1="126" x2="294" y2="126" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <line x1="215.5" y1="93.5" x2="280.5" y2="158.5" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <line x1="280.5" y1="93.5" x2="215.5" y2="158.5" stroke="#CBD5E1" stroke-width="1.5"/>
-                    <circle cx="248" cy="126" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+
+                <g fill="#F8F4EC" stroke="#C57A72" stroke-width="1.5">
+                    <rect x="594" y="146" width="22" height="28" rx="2"/>
+                    <rect x="636" y="146" width="22" height="28" rx="2"/>
+                    <rect x="678" y="146" width="22" height="28" rx="2"/>
+                    <rect x="594" y="198" width="22" height="28" rx="2"/>
+                    <rect x="636" y="198" width="22" height="28" rx="2"/>
+                    <rect x="678" y="198" width="22" height="28" rx="2"/>
+                    <rect x="594" y="250" width="22" height="28" rx="2"/>
+                    <rect x="636" y="250" width="22" height="28" rx="2"/>
+                    <rect x="678" y="250" width="22" height="28" rx="2"/>
                 </g>
-                <path d="M72 126 L142 126 L116 64 L72 126 Z" stroke="#FFFFFF" stroke-width="6.5" stroke-linejoin="round"/>
-                <path d="M142 126 L216 64 L116 64" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M210 46 L248 126" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
-                <line x1="116" y1="64" x2="107" y2="42" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
-                <path d="M90 41 L124 41 C127 41 128 45 123 46 L94 46 C89 46 88 41 90 41 Z" fill="#EF4444"/>
-                <path d="M210 46 L228 46 C238 46 242 56 234 64 L224 68" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="142" cy="126" r="13" fill="#1E293B" stroke="#EF4444" stroke-width="3.5"/>
-                <line x1="142" y1="126" x2="153" y2="145" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-                <line x1="146" y1="145" x2="160" y2="145" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+
+                <rect x="336" y="130" width="228" height="162" fill="#C97B73"/>
+
+                <polygon points="322,132 450,76 578,132" fill="#F7F2EA" stroke="#DDD2C2" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="348,126 450,86 552,126" fill="#EFE7DA"/>
+                <circle cx="450" cy="112" r="10" fill="#FFD200" opacity="0.65"/>
+
+                <g fill="#FAF6EE" stroke="#DFD4C4" stroke-width="1.5">
+                    <rect x="342" y="132" width="14" height="156" rx="2"/>
+                    <rect x="382" y="132" width="14" height="156" rx="2"/>
+                    <rect x="422" y="132" width="14" height="156" rx="2"/>
+                    <rect x="464" y="132" width="14" height="156" rx="2"/>
+                    <rect x="504" y="132" width="14" height="156" rx="2"/>
+                    <rect x="544" y="132" width="14" height="156" rx="2"/>
+                </g>
+
+                <rect x="436" y="232" width="28" height="56" rx="14" fill="#9E5E57"/>
+                <rect x="440" y="246" width="20" height="42" fill="#F5EFE6" opacity="0.8"/>
+
+                <rect x="326" y="288" width="248" height="8" rx="2" fill="#EFE7DA"/>
+                <rect x="314" y="296" width="272" height="8" rx="2" fill="#E8DEC9"/>
+                <rect x="302" y="304" width="296" height="10" rx="2" fill="#E1D5BE"/>
             </svg>
+        </div>
 
-            <div id="impactBadge" class="mt-3 px-4 py-1 rounded-full bg-white text-red-700 font-display font-bold text-xs sm:text-sm tracking-widest uppercase opacity-0 translate-y-2 transition-all duration-300 shadow-xl">
-                REPORT SUBMITTED
+        <!-- Minimalist, Clean Ground Line & Soft Warm Pathway -->
+        <div class="absolute bottom-0 inset-x-0 h-[30vh] bg-gradient-to-b from-[#EDE4D5] to-[#E2D6C3] border-t-2 border-[#D6C8B4] pointer-events-none z-0"></div>
+        <div class="absolute bottom-[30vh] inset-x-0 h-1.5 bg-gradient-to-r from-transparent via-[#FFD200]/45 to-transparent pointer-events-none z-0"></div>
+
+        <!-- Canvas for Gentle Floating Hearts, Sparkles & Glow -->
+        <canvas id="fxCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-30"></canvas>
+
+        <!-- Soft Warm Arrival Bloom Overlay -->
+        <div id="warmGlowOverlay" class="fixed inset-0 bg-[#FFD200]/0 pointer-events-none transition-colors duration-700 z-10"></div>
+
+        <!-- TOP CONFIRMATION BADGE -->
+        <div id="statusBadge"
+             role="status"
+             aria-live="polite"
+             class="fixed top-6 sm:top-8 left-1/2 -translate-x-1/2 z-40 transition-all duration-700 ease-out opacity-0 -translate-y-4 pointer-events-none w-[92%] max-w-md">
+            <div class="flex flex-col items-center gap-1.5 px-6 py-4 rounded-3xl bg-[#FFFDF9]/95 backdrop-blur-md border-2 border-[#FFD200] shadow-[0_14px_34px_rgba(30,30,30,0.09)] text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF4F6] text-[#B8142A] border border-[#F5C6CE] text-xs font-bold tracking-wide uppercase">
+                    <span class="w-2 h-2 rounded-full bg-[#E21833] animate-pulse"></span>
+                    <span>Report Sent — On the Lookout!</span>
+                </div>
+                <div class="flex items-center justify-center gap-2.5 mt-0.5">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-[#C8102E] text-white shadow-sm shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-friendly font-extrabold tracking-tight text-[#1E1E1E]">
+                        Report Submitted
+                    </h1>
+                </div>
+                <p class="text-xs sm:text-sm font-medium text-[#524A42]">
+                    Thank you, Terp! We're on the lookout for this bike.
+                </p>
             </div>
         </div>
 
-        <!-- Continue button, appears after impact -->
+        <!-- Zoomed-In Foreground Character Stage Container -->
+        <div class="fixed bottom-[25vh] left-1/2 -translate-x-1/2 z-20 w-full max-w-2xl h-64 sm:h-72 md:h-80 flex items-end justify-center px-4 pointer-events-none">
+
+            <!-- CLOSE-UP ILLUSTRATED MARYLAND DIAMONDBACK TERRAPIN -->
+            <div id="turtleWrapper"
+                 class="absolute bottom-0 left-0 will-change-transform flex flex-col items-center z-20"
+                 style="transform: translate3d(-180px, 0, 0);">
+                <div class="absolute -bottom-1 w-28 sm:w-36 h-2.5 bg-[#1E1E1E]/16 rounded-full blur-[2px]"></div>
+
+                <div id="thoughtBubble" class="mb-1 px-3 py-1 rounded-full bg-white/95 border-2 border-[#E2D8CC] shadow-md text-xs sm:text-sm font-friendly font-extrabold text-[#1E1E1E] flex items-center gap-1.5 transition-all duration-500">
+                    <span>🚲</span>
+                    <span class="text-[#C8102E]">🔍</span>
+                </div>
+
+                <svg id="turtleSvg" class="w-32 sm:w-40 md:w-44 h-auto drop-shadow-[0_6px_12px_rgba(30,30,30,0.12)]" viewBox="0 0 160 105" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Friendly Maryland Diamondback Terrapin walking">
+                    <path d="M22 76 Q10 73 14 82 Q21 85 26 80" fill="#B5B0A8" stroke="#6B655E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M36 78 C32 88 30 96 36 98 C42 100 47 96 47 84" fill="#C4BFB7" stroke="#6B655E" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M88 78 C87 89 87 96 93 98 C99 99 104 94 102 82" fill="#C4BFB7" stroke="#6B655E" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M106 66 C118 65 123 50 135 50 C147 50 153 58 151 68 C149 77 137 80 123 77 C114 75 108 75 104 74" fill="#CFCAC2" stroke="#6B655E" stroke-width="2.4" stroke-linejoin="round"/>
+                    <circle cx="122" cy="64" r="1.4" fill="#3D3935"/>
+                    <circle cx="127" cy="70" r="1.5" fill="#3D3935"/>
+                    <circle cx="117" cy="70" r="1.3" fill="#3D3935"/>
+                    <circle cx="132" cy="73" r="1.2" fill="#3D3935"/>
+                    <circle cx="95" cy="88" r="1.3" fill="#3D3935"/>
+                    <circle cx="38" cy="89" r="1.3" fill="#3D3935"/>
+                    <ellipse cx="139" cy="68" rx="4.5" ry="2.8" fill="#E86A7A" opacity="0.5"/>
+                    <circle cx="139" cy="59" r="3.4" fill="#1E1E1E"/>
+                    <circle cx="140.2" cy="57.8" r="1.2" fill="#FFFFFF"/>
+                    <path id="turtleSmile" d="M142 70 Q146 73 150 69" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                    <path d="M24 76 Q66 84 108 76" stroke="#D9A726" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M21 75 C21 36 52 21 67 21 C82 21 112 36 112 75 Z" fill="#524C46" stroke="#2E2A27" stroke-width="2.6" stroke-linejoin="round"/>
+                    <polygon points="67,29 82,42 67,55 52,42" fill="#6E665E" stroke="#FFD200" stroke-width="1.6"/>
+                    <polygon points="67,35 75,42 67,49 59,42" fill="#46413C" stroke="#E6B800" stroke-width="1.1"/>
+                    <polygon points="44,44 56,55 44,66 32,55" fill="#6E665E" stroke="#FFD200" stroke-width="1.5"/>
+                    <polygon points="44,49 50,55 44,61 38,55" fill="#46413C"/>
+                    <polygon points="90,44 102,55 90,66 78,55" fill="#6E665E" stroke="#FFD200" stroke-width="1.5"/>
+                    <polygon points="90,49 96,55 90,61 84,55" fill="#46413C"/>
+                    <path d="M19 75 Q66 81 114 75" stroke="#C8102E" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M21 72 Q66 77 112 72" stroke="#FFD200" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- CLOSE-UP WAITING UMD COMMUTER BICYCLE ON THE PATHWAY -->
+            <div id="bikeWrapper" class="relative flex flex-col items-center justify-end will-change-transform translate-x-12 sm:translate-x-16 md:translate-x-20 z-10">
+                <div class="absolute -bottom-1.5 w-52 sm:w-64 md:w-72 h-3 bg-[#1E1E1E]/20 rounded-full blur-[3px]"></div>
+
+                <svg id="bicycleSvg" class="w-52 sm:w-64 md:w-72 h-auto drop-shadow-[0_8px_14px_rgba(30,30,30,0.12)]" viewBox="0 0 340 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UMD campus bicycle waiting on the pathway">
+                    <circle cx="80" cy="134" r="50" stroke="#222222" stroke-width="9"/>
+                    <circle cx="80" cy="134" r="43" stroke="#FFD200" stroke-width="2.5"/>
+                    <circle cx="80" cy="134" r="6" fill="#C8102E"/>
+                    <g stroke="#8A8178" stroke-width="1.5" opacity="0.85">
+                        <line x1="80" y1="91" x2="80" y2="177"/>
+                        <line x1="37" y1="134" x2="123" y2="134"/>
+                        <line x1="49.5" y1="103.5" x2="110.5" y2="164.5"/>
+                        <line x1="110.5" y1="103.5" x2="49.5" y2="164.5"/>
+                        <line x1="63.5" y1="94.5" x2="96.5" y2="173.5"/>
+                        <line x1="96.5" y1="94.5" x2="63.5" y2="173.5"/>
+                    </g>
+                    <circle cx="260" cy="134" r="50" stroke="#222222" stroke-width="9"/>
+                    <circle cx="260" cy="134" r="43" stroke="#FFD200" stroke-width="2.5"/>
+                    <circle cx="260" cy="134" r="6" fill="#C8102E"/>
+                    <g stroke="#8A8178" stroke-width="1.5" opacity="0.85">
+                        <line x1="260" y1="91" x2="260" y2="177"/>
+                        <line x1="217" y1="134" x2="303" y2="134"/>
+                        <line x1="229.5" y1="103.5" x2="290.5" y2="164.5"/>
+                        <line x1="290.5" y1="103.5" x2="229.5" y2="164.5"/>
+                        <line x1="243.5" y1="94.5" x2="276.5" y2="173.5"/>
+                        <line x1="276.5" y1="94.5" x2="243.5" y2="173.5"/>
+                    </g>
+                    <line x1="80" y1="128" x2="164" y2="123" stroke="#4A4540" stroke-width="2" stroke-dasharray="4 2"/>
+                    <line x1="80" y1="140" x2="164" y2="145" stroke="#4A4540" stroke-width="2" stroke-dasharray="4 2"/>
+                    <g stroke="#C8102E" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="80" y1="134" x2="164" y2="134"/>
+                        <line x1="80" y1="134" x2="136" y2="62"/>
+                        <line x1="164" y1="134" x2="128" y2="44"/>
+                        <line x1="136" y1="62" x2="224" y2="62"/>
+                        <line x1="164" y1="134" x2="226" y2="68"/>
+                        <line x1="218" y1="42" x2="260" y2="134"/>
+                    </g>
+                    <circle cx="182" cy="96" r="10" fill="#FFD200" stroke="#1E1E1E" stroke-width="1.5"/>
+                    <text x="182" y="100" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="11" fill="#C8102E">M</text>
+                    <path d="M218 42 L212 22 L232 18" stroke="#222222" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="224" y1="19" x2="236" y2="17" stroke="#A66E38" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M108 42 Q128 36 146 42 Q144 49 126 49 Q110 49 108 42 Z" fill="#8C5828" stroke="#1E1E1E" stroke-width="1.5"/>
+                    <circle cx="164" cy="134" r="12" fill="#222222" stroke="#FFD200" stroke-width="2.5"/>
+                    <line x1="164" y1="134" x2="176" y2="152" stroke="#222222" stroke-width="4.5" stroke-linecap="round"/>
+                    <rect x="169" y="149" width="14" height="5.5" rx="2.5" fill="#FFD200" stroke="#1E1E1E" stroke-width="1"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Continue button, appears after the turtle arrives -->
         <button id="continueBtn"
-                class="absolute bottom-10 left-1/2 -translate-x-1/2 z-40 px-6 py-2.5 rounded-xl bg-white text-slate-950 font-semibold text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+                type="button"
+                class="fixed bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40 px-6 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A60D26] active:scale-95 text-white font-semibold font-friendly text-sm shadow-xl shadow-[#C8102E]/25 opacity-0 pointer-events-none transition-all duration-300">
             Continue →
         </button>
 
     </main>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const stage = document.getElementById('stage');
-            const rectLeft = document.getElementById('rectLeft');
-            const rectRight = document.getElementById('rectRight');
+        /**
+         * UMD Diamondback Terrapin & Bicycle Confirmation Animation
+         * Plays once automatically, then hands control back to the parent
+         * page (report.html) via postMessage when the user clicks Continue
+         * or after a short auto-continue timeout.
+         */
+        (() => {
+            const turtleWrapper = document.getElementById('turtleWrapper');
+            const turtleSvg = document.getElementById('turtleSvg');
+            const turtleSmile = document.getElementById('turtleSmile');
+            const thoughtBubble = document.getElementById('thoughtBubble');
             const bikeWrapper = document.getElementById('bikeWrapper');
-            const rearWheel = document.getElementById('rearWheel');
-            const frontWheel = document.getElementById('frontWheel');
-            const flashOverlay = document.getElementById('flashOverlay');
-            const shockwave1 = document.getElementById('shockwave1');
-            const shockwave2 = document.getElementById('shockwave2');
-            const impactBadge = document.getElementById('impactBadge');
-            const statusDot = document.getElementById('statusDot');
-            const statusText = document.getElementById('statusText');
+            const warmGlowOverlay = document.getElementById('warmGlowOverlay');
+            const statusBadge = document.getElementById('statusBadge');
             const continueBtn = document.getElementById('continueBtn');
+            const fxCanvas = document.getElementById('fxCanvas');
+            const ctx = fxCanvas.getContext('2d');
 
-            const canvas = document.getElementById('particleCanvas');
-            const ctx = canvas.getContext('2d');
+            let animationFrameId = null;
+            let startTime = null;
+            let hasArrived = false;
+            let notified = false;
             let particles = [];
 
             function resizeCanvas() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
+                const dpr = window.devicePixelRatio || 1;
+                fxCanvas.width = window.innerWidth * dpr;
+                fxCanvas.height = window.innerHeight * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
             window.addEventListener('resize', resizeCanvas);
             resizeCanvas();
 
-            class SparkParticle {
-                constructor(x, y) {
-                    this.x = x; this.y = y;
-                    const angle = Math.random() * Math.PI * 2;
-                    const velocity = Math.random() * 14 + 4;
-                    this.vx = Math.cos(angle) * velocity;
-                    this.vy = Math.sin(angle) * velocity;
-                    this.size = Math.random() * 5 + 2;
+            class GentleParticle {
+                constructor(x, y, type) {
+                    this.x = x;
+                    this.y = y;
+                    this.type = type;
+                    this.vx = (Math.random() - 0.5) * 1.3;
+                    this.vy = -0.85 - Math.random() * 1.4;
+                    this.size = type === 'heart' ? (10 + Math.random() * 6) : (4 + Math.random() * 4);
                     this.alpha = 1;
-                    this.decay = Math.random() * 0.025 + 0.015;
-                    const colors = ['#FFFFFF', '#FECACA', '#FCA5A5', '#FEF08A', '#171717'];
+                    this.decay = 0.008 + Math.random() * 0.006;
+                    this.wobbleSeed = Math.random() * Math.PI * 2;
+                    const colors = ['#E21833', '#FFD200', '#F28B96', '#F4C430'];
                     this.color = colors[Math.floor(Math.random() * colors.length)];
-                    this.rotation = Math.random() * Math.PI * 2;
-                    this.rotSpeed = (Math.random() - 0.5) * 0.25;
                 }
-                update() {
-                    this.x += this.vx; this.y += this.vy;
-                    this.vx *= 0.94; this.vy *= 0.94; this.vy += 0.18;
+                update(time) {
+                    this.x += this.vx + Math.sin(time * 0.004 + this.wobbleSeed) * 0.4;
+                    this.y += this.vy;
                     this.alpha -= this.decay;
-                    this.rotation += this.rotSpeed;
                 }
                 draw(context) {
                     if (this.alpha <= 0) return;
                     context.save();
                     context.globalAlpha = Math.max(0, this.alpha);
                     context.translate(this.x, this.y);
-                    context.rotate(this.rotation);
                     context.fillStyle = this.color;
-                    context.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.6);
+                    if (this.type === 'heart') {
+                        const s = this.size / 14;
+                        context.scale(s, s);
+                        context.beginPath();
+                        context.moveTo(0, 4);
+                        context.bezierCurveTo(-8, -4, -14, 4, 0, 14);
+                        context.bezierCurveTo(14, 4, 8, -4, 0, 4);
+                        context.fill();
+                    } else {
+                        const r = this.size;
+                        context.beginPath();
+                        context.moveTo(0, -r);
+                        context.quadraticCurveTo(0, 0, r, 0);
+                        context.quadraticCurveTo(0, 0, 0, r);
+                        context.quadraticCurveTo(0, 0, -r, 0);
+                        context.quadraticCurveTo(0, 0, 0, -r);
+                        context.fill();
+                    }
                     context.restore();
                 }
             }
 
-            function spawnImpactParticles(count = 65) {
-                const centerX = canvas.width / 2;
-                const centerY = canvas.height / 2;
-                for (let i = 0; i < count; i++) particles.push(new SparkParticle(centerX, centerY));
-            }
-
-            function renderParticles() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    particles[i].update();
-                    particles[i].draw(ctx);
-                    if (particles[i].alpha <= 0) particles.splice(i, 1);
-                }
-                requestAnimationFrame(renderParticles);
-            }
-            renderParticles();
-
-            function easeInExpo(t) { return t === 0 ? 0 : Math.pow(2, 10 * t - 10); }
-
-            function triggerCollisionCrash() {
-                stage.classList.remove('bg-slate-950');
-                stage.classList.add('bg-red-600');
-
-                void stage.offsetWidth;
-                stage.classList.add('animate-shake');
-
-                void flashOverlay.offsetWidth;
-                flashOverlay.classList.add('flash-active');
-                shockwave1.classList.add('shockwave-active');
-                shockwave2.classList.add('shockwave-secondary');
-
-                bikeWrapper.style.transform = 'scale(0.92)';
-                setTimeout(() => {
-                    bikeWrapper.style.transform = 'scale(1.04)';
-                    setTimeout(() => { bikeWrapper.style.transform = 'scale(1)'; }, 120);
-                }, 90);
-
-                rearWheel.classList.add('wheel-paused');
-                frontWheel.classList.add('wheel-paused');
-                rectLeft.classList.add('border-white/50');
-                rectRight.classList.add('border-white/50');
-
-                spawnImpactParticles(65);
-
-                impactBadge.classList.remove('opacity-0', 'translate-y-2');
-                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-                statusText.textContent = 'Report received';
-
-                // Reveal Continue button shortly after impact
-                setTimeout(() => {
-                    continueBtn.classList.remove('opacity-0', 'pointer-events-none');
-                }, 600);
-
-                // Fallback: auto-continue after a few seconds if user doesn't click
-                setTimeout(() => {
-                    notifyParentDone();
-                }, 4200);
-            }
-
-            function playCrashAnimation() {
-                const approachDuration = 680;
-                const leadInDelay = 250;
-                let startTime = null;
-
-                function step(timestamp) {
-                    if (!startTime) startTime = timestamp;
-                    const elapsed = timestamp - startTime;
-
-                    if (elapsed < leadInDelay) {
-                        requestAnimationFrame(step);
-                        return;
-                    }
-
-                    const activeTime = elapsed - leadInDelay;
-                    const progress = Math.min(activeTime / approachDuration, 1);
-                    const eased = easeInExpo(progress);
-
-                    const leftOffset = -100 + (eased * 100);
-                    const rightOffset = 100 - (eased * 100);
-
-                    rectLeft.style.transform = `translate3d(${leftOffset}%, -50%, 0)`;
-                    rectRight.style.transform = `translate3d(${rightOffset}%, -50%, 0)`;
-
-                    if (progress < 1) {
-                        requestAnimationFrame(step);
-                    } else {
-                        triggerCollisionCrash();
-                    }
-                }
-                requestAnimationFrame(step);
-            }
-
-            let notified = false;
             function notifyParentDone() {
                 if (notified) return;
                 notified = true;
                 window.parent.postMessage('terpbike-report-animation-done', '*');
             }
 
+            function triggerArrival() {
+                if (hasArrived) return;
+                hasArrived = true;
+
+                turtleSvg.classList.remove('turtle-walking');
+                void turtleSvg.offsetWidth;
+                turtleSvg.classList.add('turtle-happy');
+
+                bikeWrapper.classList.remove('bike-happy');
+                void bikeWrapper.offsetWidth;
+                bikeWrapper.classList.add('bike-happy');
+
+                turtleSmile.setAttribute('d', 'M140 69 Q145 76 151 68');
+
+                thoughtBubble.innerHTML = '<span>📋</span><span class="text-[#C8102E]">✓</span>';
+                thoughtBubble.classList.add('scale-110', 'border-[#FFD200]', 'bg-[#FFFDF5]');
+
+                warmGlowOverlay.style.backgroundColor = 'rgba(255, 210, 0, 0.08)';
+
+                const turtleRect = turtleWrapper.getBoundingClientRect();
+                const bikeRect = bikeWrapper.getBoundingClientRect();
+                const centerX = (turtleRect.right + bikeRect.left) / 2;
+                const centerY = Math.min(turtleRect.top, bikeRect.top) + 12;
+
+                for (let i = 0; i < 18; i++) {
+                    const offsetX = (Math.random() - 0.5) * 140;
+                    const offsetY = (Math.random() - 0.5) * 35;
+                    const type = i % 2 === 0 ? 'heart' : 'sparkle';
+                    particles.push(new GentleParticle(centerX + offsetX, centerY + offsetY, type));
+                }
+
+                statusBadge.classList.remove('opacity-0', '-translate-y-4');
+                statusBadge.classList.add('opacity-100', 'translate-y-0');
+
+                // Reveal Continue button shortly after arrival
+                setTimeout(() => {
+                    continueBtn.classList.remove('opacity-0', 'pointer-events-none');
+                }, 500);
+
+                // Fallback: auto-continue after a few seconds if the user doesn't click
+                setTimeout(() => {
+                    notifyParentDone();
+                }, 4600);
+            }
+
+            function easeOutQuad(t) {
+                return 1 - (1 - t) * (1 - t);
+            }
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+
+                const leadInDelay = 220;
+                const walkDuration = 2900;
+
+                const stageEl = turtleWrapper.parentElement;
+                const turtleWidth = turtleWrapper.offsetWidth || 150;
+                const bikeWidth = bikeWrapper.offsetWidth || 240;
+
+                const startX = -turtleWidth - 24;
+                const bikeCenterOffset = bikeWrapper.offsetLeft + (bikeWidth / 2);
+                const targetX = Math.max(12, bikeCenterOffset - (bikeWidth * 0.5) - (turtleWidth * 0.85));
+
+                const activeTime = elapsed - leadInDelay;
+
+                if (activeTime <= 0) {
+                    turtleWrapper.style.transform = `translate3d(${startX}px, 0, 0)`;
+                } else if (activeTime < walkDuration) {
+                    const progress = Math.min(1, activeTime / walkDuration);
+                    const eased = easeOutQuad(progress);
+                    const currentX = startX + (targetX - startX) * eased;
+                    turtleWrapper.style.transform = `translate3d(${currentX}px, 0, 0)`;
+                } else {
+                    turtleWrapper.style.transform = `translate3d(${targetX}px, 0, 0)`;
+                    if (!hasArrived) {
+                        triggerArrival();
+                    }
+                }
+
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update(timestamp);
+                    particles[i].draw(ctx);
+                    if (particles[i].alpha <= 0) particles.splice(i, 1);
+                }
+
+                animationFrameId = requestAnimationFrame(animate);
+            }
+
+            function startAnimation() {
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                startTime = null;
+                hasArrived = false;
+                particles = [];
+
+                turtleSvg.classList.remove('turtle-happy');
+                turtleSvg.classList.add('turtle-walking');
+                bikeWrapper.classList.remove('bike-happy');
+
+                turtleSmile.setAttribute('d', 'M142 70 Q146 73 150 69');
+                thoughtBubble.innerHTML = '<span>🚲</span><span class="text-[#C8102E]">🔍</span>';
+                thoughtBubble.classList.remove('scale-110', 'border-[#FFD200]', 'bg-[#FFFDF5]');
+
+                warmGlowOverlay.style.backgroundColor = 'rgba(255, 210, 0, 0)';
+                statusBadge.classList.remove('opacity-100', 'translate-y-0');
+                statusBadge.classList.add('opacity-0', '-translate-y-4');
+                continueBtn.classList.add('opacity-0', 'pointer-events-none');
+
+                turtleWrapper.style.transform = `translate3d(-180px, 0, 0)`;
+
+                animationFrameId = requestAnimationFrame(animate);
+            }
+
             continueBtn.addEventListener('click', notifyParentDone);
 
-            setTimeout(playCrashAnimation, 350);
-        });
+            window.addEventListener('load', () => {
+                startAnimation();
+            });
+        })();
     </script>
 </body>
 </html>
