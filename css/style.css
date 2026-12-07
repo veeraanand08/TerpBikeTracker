@@ -2,9 +2,11 @@
   --red:#E21833;
   --gold:#FFD200;
   --black:#111111;
+  --ink:#111111;
   --bg:#F7F4EF;
   --muted:#6b6b6b;
   --card:#ffffff;
+  --border:#e2e2e6;
   --radius:16px;
   --maxw:1180px;
 }
@@ -285,9 +287,6 @@ img{max-width:100%;display:block;}
 
 /* =====================================================================
    RESTORED: styles used by report.html / map.html / info.html
-   (these pages rely on classes/elements the new homepage CSS didn't
-   define — adding them back so Report a Theft etc. render correctly.
-   The homepage opts out of the generic `main` constraint via .home-main)
    ===================================================================== */
 
 main{
