@@ -35,6 +35,204 @@
       font: 600 13px system-ui, sans-serif;
       cursor: pointer;
     }
+
+    /* ---------------------------------------------------------------
+       Report page visual refresh (scoped here, css/style.css untouched)
+       --------------------------------------------------------------- */
+    .rpt-main { max-width: 760px; }
+
+    .rpt-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .rpt-hero h1 { margin: 2px 0 4px; font-size: 2rem; }
+    .rpt-hero p.rpt-sub { margin: 0; color: var(--muted); max-width: 46ch; }
+    .rpt-timer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px 8px 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .rpt-timer .rpt-clock {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--red); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .rpt-timer .rpt-clock svg { width: 15px; height: 15px; }
+
+    .rpt-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #fff8d6;
+      border: 1px solid #f0d860;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+    }
+    .rpt-banner svg { flex-shrink: 0; margin-top: 2px; width: 18px; height: 18px; color: #916a00; }
+
+    /* Live progress bar across the top of the form */
+    .rpt-progress-wrap { margin-bottom: 26px; }
+    .rpt-progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.82rem; color: var(--muted); margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .rpt-progress-track {
+      height: 8px; border-radius: 999px; background: #eceef0; overflow: hidden;
+    }
+    .rpt-progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      transition: width 0.3s ease;
+    }
+
+    /* Step-card fieldsets */
+    #report-form fieldset {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 22px 18px;
+      margin: 0 0 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    #report-form legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      padding: 0 4px;
+    }
+    #report-form legend .rpt-step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--ink); color: #fff;
+      font-size: 0.8rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    #report-form fieldset:nth-of-type(2) legend .rpt-step-num { background: var(--muted); }
+    #report-form legend .rpt-step-tag {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); font-weight: 600;
+    }
+
+    .rpt-field-icon {
+      display: inline-flex; width: 16px; height: 16px; vertical-align: -3px;
+      margin-right: 6px; color: var(--muted);
+    }
+
+    #report-form label { display: flex; align-items: center; }
+
+    /* Map framing */
+    .rpt-map-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .rpt-map-frame #picker-map { border: none; border-radius: 0; }
+    .rpt-map-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 500;
+      background: rgba(255,255,255,0.92);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      pointer-events: none;
+    }
+
+    /* Nicer inputs */
+    #report-form input[type="text"],
+    #report-form input[type="datetime-local"],
+    #report-form select,
+    #report-form textarea {
+      border: 1.5px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #report-form input:focus,
+    #report-form select:focus,
+    #report-form textarea:focus {
+      outline: none;
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(226,24,51,0.12);
+    }
+    #report-form input[type="file"] {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      width: 100%;
+      background: #fafafa;
+      cursor: pointer;
+    }
+
+    /* Optional fieldset gets a quieter tone */
+    #report-form fieldset:nth-of-type(2) { background: #fcfcfd; }
+
+    .rpt-submit-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .rpt-submit-row .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      padding: 14px 26px;
+    }
+    .rpt-submit-row .btn svg { width: 18px; height: 18px; }
+    .rpt-submit-note { font-size: 0.82rem; color: var(--muted); }
+
+    /* Success panel redesign */
+    .success {
+      text-align: center;
+      padding: 40px 28px;
+    }
+    .success .rpt-check {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: #e9f7ee; color: #1a8a43;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .success .rpt-check svg { width: 30px; height: 30px; }
+    .success h2 { margin: 0 0 6px; }
+    .success .rpt-status-pill {
+      display: inline-block;
+      background: #fff3cd;
+      color: #7a5b00;
+      border: 1px solid #f0d860;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .success p { max-width: 48ch; margin-left: auto; margin-right: auto; color: var(--muted); }
+    .success .rpt-actions { margin-top: 18px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      .rpt-hero { flex-direction: column; }
+      #report-form fieldset { padding: 18px 16px 14px; }
+      .rpt-submit-row { flex-direction: column; align-items: stretch; }
+      .rpt-submit-row .btn { justify-content: center; }
+    }
   </style>
 </head>
 <body>
@@ -76,35 +274,70 @@
     </button>
   </header>
 
-  <main>
-    <h1>Report a Theft</h1>
-    <div class="banner"><strong>Prototype:</strong> reports are saved only in this browser and are not sent to UMPD yet. Please use made-up test data.</div>
+  <main class="rpt-main">
+    <div class="rpt-hero">
+      <div>
+        <h1>Report a Theft</h1>
+        <p class="rpt-sub">A few quick details help other students stay safer and give UMPD what they need to follow up.</p>
+      </div>
+      <div class="rpt-timer">
+        <span class="rpt-clock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        Under 60 seconds
+      </div>
+    </div>
+
+    <div class="rpt-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      <span><strong>Prototype:</strong> reports are saved only in this browser and are not sent to UMPD yet. Please use made-up test data.</span>
+    </div>
+
+    <div class="rpt-progress-wrap">
+      <div class="rpt-progress-label"><span>Form progress</span><span id="rpt-progress-text">0% complete</span></div>
+      <div class="rpt-progress-track"><div class="rpt-progress-fill" id="rpt-progress-fill"></div></div>
+    </div>
 
     <div id="form-errors" class="error hidden" role="alert"></div>
 
     <form id="report-form" novalidate>
       <fieldset>
-        <legend>Required</legend>
+        <legend><span class="rpt-step-num">1</span> Required details <span class="rpt-step-tag">— needed to submit</span></legend>
 
         <div class="field">
-          <label>Where was it stolen? <span class="req">*</span></label>
-          <div id="picker-map"></div>
+          <label>
+            <svg class="rpt-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            Where was it stolen? <span class="req">*</span>
+          </label>
+          <div class="rpt-map-frame">
+            <span class="rpt-map-badge">📍 Tap map to drop pin</span>
+            <div id="picker-map"></div>
+          </div>
           <p class="hint" id="location-text">Tap the map to drop a pin where your bike or scooter was parked.</p>
         </div>
 
         <div class="row">
           <div class="field">
-            <label for="last-seen">Last seen <span class="req">*</span></label>
+            <label for="last-seen">
+              <svg class="rpt-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              Last seen <span class="req">*</span>
+            </label>
             <input type="datetime-local" id="last-seen" required>
           </div>
           <div class="field">
-            <label for="discovered">Discovered missing <span class="req">*</span></label>
+            <label for="discovered">
+              <svg class="rpt-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+              Discovered missing <span class="req">*</span>
+            </label>
             <input type="datetime-local" id="discovered" required>
           </div>
         </div>
 
         <div class="field">
-          <label for="vehicle-type">Vehicle type <span class="req">*</span></label>
+          <label for="vehicle-type">
+            <svg class="rpt-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17 10 8h4l4 9M10 8 8 5H5"/></svg>
+            Vehicle type <span class="req">*</span>
+          </label>
           <select id="vehicle-type" required>
             <option value="">Choose one</option>
             <option value="bike">Bike</option>
@@ -115,14 +348,17 @@
         </div>
 
         <div class="field">
-          <label for="reporter-name">Your name <span class="req">*</span></label>
+          <label for="reporter-name">
+            <svg class="rpt-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            Your name <span class="req">*</span>
+          </label>
           <input type="text" id="reporter-name" autocomplete="name" required>
-          <p class="hint">Only shared with UMPD so they can follow up. Never shown on the map.</p>
+          <p class="hint">🔒 Only shared with UMPD so they can follow up. Never shown on the map.</p>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend>Optional (helps police recover it)</legend>
+        <legend><span class="rpt-step-num">2</span> Optional details <span class="rpt-step-tag">— helps police recover it</span></legend>
 
         <div class="row">
           <div class="field">
@@ -159,17 +395,26 @@
         </div>
       </fieldset>
 
-      <button type="submit" class="btn">Submit report</button>
+      <div class="rpt-submit-row">
+        <button type="submit" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          Submit report
+        </button>
+        <span class="rpt-submit-note">Only required fields block submission.</span>
+      </div>
     </form>
 
     <div id="success" class="success hidden">
+      <div class="rpt-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
       <h2>Report submitted</h2>
-      <p>Status: <strong>Pending review</strong></p>
+      <div class="rpt-status-pill">⏳ Pending review</div>
       <p>Once approved, your report will appear on the campus map without your name. (Review isn't built yet, so in this prototype it shows on the map right away, marked "pending.")</p>
-      <p>
+      <div class="rpt-actions">
         <a class="btn" href="map.html">View campus map</a>
         <a class="btn secondary" href="report.html">Submit another</a>
-      </p>
+      </div>
     </div>
   </main>
 
@@ -241,6 +486,47 @@
           successPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
+    })();
+  </script>
+  <script>
+    // Live "form progress" indicator — purely visual, doesn't affect validation
+    // in report.js. Tracks the 4 required fields: pin dropped, last-seen,
+    // discovered, vehicle-type, reporter-name (pin is checked separately
+    // since it's not a form input).
+    (function () {
+      const fill = document.getElementById('rpt-progress-fill');
+      const text = document.getElementById('rpt-progress-text');
+      if (!fill || !text) return;
+
+      const requiredIds = ['last-seen', 'discovered', 'vehicle-type', 'reporter-name'];
+
+      function pinIsSet() {
+        // report.js keeps the dropped pin's text in #location-text once set.
+        const hint = document.getElementById('location-text');
+        return !!hint && hint.textContent.includes('Pin dropped');
+      }
+
+      function recalc() {
+        let done = pinIsSet() ? 1 : 0;
+        requiredIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.value && el.value.trim() !== '') done++;
+        });
+        const total = requiredIds.length + 1;
+        const pct = Math.round((done / total) * 100);
+        fill.style.width = pct + '%';
+        text.textContent = pct + '% complete';
+      }
+
+      requiredIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', recalc);
+      });
+
+      // Picker map pin changes update #location-text; poll lightly for it
+      // since there's no direct event to hook without touching report.js.
+      setInterval(recalc, 400);
+      recalc();
     })();
   </script>
 </body>
