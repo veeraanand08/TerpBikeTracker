@@ -70,7 +70,7 @@ How can a collaborative human+AI system turn crowdsourced student theft reports 
 | **Student who had a theft** | Reporting form, report status | Fast, easy reporting; proof the report went somewhere |
 | **Any student rider** | Density map, monthly report | Know where/when thefts happen and how to lock safely |
 | **UMPD** | Exports/reports we send them (they do **not** log into the app) | Detailed, sorted, trustworthy reports with owner contact info |
-| **Our team (reviewers)** | Review queue | See AI-flagged reports and make final calls |
+| **Our team (reviewers)** | Review page (`review.html`) | Check every report and confirm or reject it |
 | **DOTS / campus decision-makers** | Monthly report | Evidence for racks, lighting, cameras |
 
 ## 6. System design (decided)
@@ -97,35 +97,35 @@ How can a collaborative human+AI system turn crowdsourced student theft reports 
 
 ### 6.3 Review pipeline
 
+_Changed 2026-12-09: AI review was removed. Every report is reviewed by a person on the team._
+
 ```
 Student submits report
         │
         ▼
-AI first-pass review ── checks: ──► wrong/off-campus location
-        │                          ► impossible time window (in the future, or theft > 2 weeks ago)
-        │                          ► duplicate of an existing report
-        │                          ► description doesn't match vehicle type
-        │
-   ┌────┴─────┐
-APPROVED     REJECTED
-   │            │
-   │            ▼
-   │      Human (team member) reviews → approve or reject (final)
-   │
-   ▼
-Goes onto map immediately
-Goes into police export marked "AI approved"
+Automatic checks (form + database) ── reject outright: ► off-campus location
+        │                                              ► time in the future
+        │                                              ► theft discovered > 2 weeks ago
+        ▼
+Saved as PENDING ──► appears on the public map (no name), marked "pending review"
         │
         ▼
-A human can later upgrade it to "Human confirmed"
+Team member reviews on review.html
+   ┌────┴─────┐
+CONFIRMED    REJECTED
+   │            │
+   ▼            ▼
+stays on map   removed from map
+in police CSV  (kept in database)
 ```
 
-**Report statuses:** `pending` → `ai_approved` / `ai_rejected` → `human_confirmed` / `human_rejected`
+**Report statuses:** `pending` → `human_confirmed` ("Confirmed") / `human_rejected` ("Rejected"). The database values keep the `human_` prefix from the original design.
 
 **Rules**
-- Reports submitted **more than 2 weeks after the theft** are rejected.
-- Police exports show each report's status ("AI approved" vs "Human confirmed").
-- The **monthly public report counts only human-confirmed reports.**
+- Reports submitted **more than 2 weeks after the theft** are rejected automatically.
+- Duplicates and descriptions that don't match the vehicle are caught by the reviewer (no automatic check).
+- Police exports (CSV from `review.html`) show each report's status.
+- The **monthly public report counts only confirmed reports.**
 
 ### 6.4 Student feedback loop
 After submitting, a student should be able to see that their report mattered: its review status, that it was included in a police export, and where it appears on the map. (Design details TBD.)
@@ -157,7 +157,7 @@ We work in small phases. Each phase ends with something we can show and test.
 | **2. Repo + tech stack** | Choose stack, create GitHub repo, add this file to it | Repo exists, link added above | ✅ Stack chosen (section 8); repo created and first commit pushed. GitHub Pages still needs turning on |
 | **3. Reporting form** | Working form with required/optional fields, map pin, time window | Teammates can submit made-up reports in < 60 s | 🟨 Built (`report.html`); not timed yet |
 | **4. Storage** | Database for reports with statuses | Reports persist and can be listed by status | ✅ Live on Supabase (project `tjhbebuqxmknseomnfub`, Canada Central, free plan). Reports save to the shared database; privacy rules tested |
-| **5. AI review** | AI first-pass checks from 6.3 + human review queue | Tested on ~10–30 synthetic reports incl. deliberately bad ones | ⬜ |
+| **5. Review** | Team review page: confirm/reject, police CSV export | Reviewer can sign in, confirm/reject, export | ✅ `review.html` built; AI review dropped 2026-12-09 (see decision log) |
 | **6. Density map** | Public anonymous map from approved reports | Map shows synthetic reports correctly, no names | 🟨 Map built (`map.html`): bike parking + theft pins, no names, and a Regular map / Heat map switch. Still shows pending reports (for testing) — should show approved only |
 | **7. Police export** | Export (CSV/PDF) with names + status | Export generated from synthetic data | ⬜ |
 | **8. Usability testing** | Test with ≥ 5 student riders | Timing + trust/usability feedback recorded | ⬜ (Progress Report 1) |
@@ -183,7 +183,7 @@ We work in small phases. Each phase ends with something we can show and test.
 | Map | Leaflet 1.9.4 + OpenStreetMap tiles + leaflet.heat 0.2.0 for the heat map (all CDN) | Time-of-day filter on the map |
 | Bike parking data | Snapshot from OpenStreetMap in `data/bike-parking.json` (231 spots, 2026-10-30) | Refresh with `python scripts/update_bike_parking.py` |
 | Report storage | **Supabase** (Postgres), connected via the publishable key in `js/config.js`. Empty keys = test mode (browser localStorage) | Team review page with login |
-| AI review | Not built | Server-side call to Claude/ChatGPT API with the name removed |
+| Review | Team review page (`review.html`, Supabase Auth login) — no AI review | — |
 | Hosting | Local: `python -m http.server 8000` (from the repo folder, then open http://localhost:8000). Online: GitHub Pages from `main` | Vercel if a server is needed |
 
 **Code layout**
@@ -226,10 +226,9 @@ Constraints to keep in mind:
 
 ## 9. Open questions
 
-- [ ] **AI review vs. privacy:** our rule says no identifiable student data goes into AI tools, but the AI reviews reports that include a name. Plan: strip the name before sending a report to the AI. Confirm.
 - [ ] How exactly is a "duplicate" defined? (Same location + overlapping time window + same vehicle type/description?)
 - [ ] What counts as "on campus" — what boundary do we use?
-- [ ] Should approved reports really go on the map with no human check? Risk: AI errors become public immediately.
+- [ ] Should unreviewed (pending) reports be on the public map? Right now they are, marked "pending review". Safer: show only confirmed reports, but then the map lags behind until the team reviews.
 - [ ] Student feedback loop: how does a student see their report's status (account, email, link)?
 - [ ] Who is the monthly report mainly for — students (short, visual) or DOTS/UMPD (data-heavy)? Sample assumed students.
 - [ ] How will students find out about the app? No reports = no data.
@@ -237,7 +236,6 @@ Constraints to keep in mind:
 - [ ] Campus bounds in `js/common.js` are a rough rectangle — replace with the real campus outline?
 - [ ] Is 10 reports/hour per connection right? Campus Wi-Fi may put many students behind one address — watch for "Too many reports" complaints.
 - [ ] Should students sign in with a UMD email to report? Cuts spam/fake reports, but adds a step and makes reports less anonymous.
-- [ ] The form currently blocks reports > 14 days old outright; the design (6.3) says the AI rejects them and a human reviews. Keep the hard block or let them through to review?
 
 ## 10. Decision log
 
@@ -246,7 +244,7 @@ Constraints to keep in mind:
 | 2026-10 | Focus on a reporting app (not heat-mapping only) | We had identified data sources; more manageable start |
 | 2026-10 | Student reports are the main dataset, not the UMPD log | UMPD log can't distinguish bike/scooter thefts from other thefts |
 | 2026-10 | Name required but only shown in police exports | Police need follow-up; students need privacy on the public map |
-| 2026-10 | AI first-pass review; humans review rejections; statuses shown in police exports | Balance speed with accuracy and accountability |
+| 2026-10 | ~~AI first-pass review;~~ (replaced 2026-12-09, see below) humans review rejections; statuses shown in police exports | Balance speed with accuracy and accountability |
 | 2026-10 | Required: location, time window, vehicle type. Everything else optional | Keep reporting under 60 s; many students lack serials/photos |
 | 2026-10 | Reports > 2 weeks after theft are rejected | Very old/wide time windows aren't useful; covers e.g. spring break |
 | 2026-10 | Add a monthly public theft report | Shows students their reports matter; gives campus actionable evidence |
@@ -256,6 +254,7 @@ Constraints to keep in mind:
 | 2026-11-04 | Header styled like umd.edu (red top bar, white bar with logo + nav), but with our own Maryland-flag logo, not the official UMD logo | Looks familiar to UMD students without implying it is an official university site; the UMD logo is trademarked |
 | 2026-11-04 | Heat map: 1 report shows faint, 3+ overlapping reports show full red | Matches the "3 reports = hotspot" rule so one report doesn't look like a hotspot |
 | 2026-12-09 | Database is **Supabase**; public reads go through a name-free view, the table itself is never publicly readable | Free, works with a static site (no server to run), and makes the "name never on the map" rule enforced by the database, not just the page |
+| 2026-12-09 | **No AI review in the app.** Every report is reviewed by the team; statuses are Pending / Confirmed / Rejected | Team choice. The key checks (location, time) are already automatic; removes the privacy problem of sending reports to an AI, plus API cost and a server function. AI is still used by the team for building the project |
 
 ## 11. Current status
 
@@ -283,11 +282,11 @@ To get the site online:
 
 Before telling students about it:
 5. Cloudflare Turnstile human check on the report form (needs a free Cloudflare account).
-6. Decide what the public map shows: right now it includes **pending** (unreviewed) reports. Design says only approved reports go on the map — change the `public_reports` view once reviewing keeps up.
+6. Decide what the public map shows: right now it includes **pending** (unreviewed) reports. Showing only confirmed reports is safer — a one-line change to the `public_reports` view (see open questions).
 7. Time the report form with teammates against the 60-second goal.
 
 Later:
-8. AI first-pass review (strip names before the AI sees a report — see open questions).
+8. Optional: automatic duplicate flag (same spot within ~50 m + overlapping time + same vehicle) to help reviewers — a plain rule, no AI.
 9. Monthly public theft report, built from human-confirmed reports.
 10. "Add to Home Screen" app manifest so it feels like a phone app.
 11. Get UMPD's OK on the CSV export format; outreach plan.
@@ -307,6 +306,7 @@ Later:
 | 2026-12-09 | Veera / Claude | Connected live Supabase project (URL + publishable key in `js/config.js`); added missing table grants to `schema.sql`; tested a real submission + 11 privacy/validation attack checks (all blocked) |
 | 2026-12-09 | Veera / Claude | Built team review page (`review.html`, `js/review.js`) + CSV export; added review stamps, status-only reviewer edits and hourly rate limit (`update_01_review_and_limits.sql`, also folded into `schema.sql`); bot-trap field on the form |
 | 2026-12-09 | Veera / Claude | Ran update_01 on live database (also enabled RLS on `private.submit_log`); confirmed rate limit tells connections apart and review sign-in works; rewrote Next up as a launch checklist |
+| 2026-12-09 | Veera / Claude | Removed AI review: AI statuses dropped from database (`update_02_remove_ai_review.sql`), review page (Pending/Confirmed/Rejected), info + home page text; rewrote design 6.3, phase 5, decisions, open questions. update_02 run on live database; map data + read-only view checked |
 
 ---
 

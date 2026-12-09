@@ -46,7 +46,7 @@ async function loadBikeParking() {
 // ---------- Reported thefts ----------
 // The name is never shown here. Only location, time reported, vehicle type and status.
 async function showThefts() {
-  // TODO: once AI review exists, only show approved reports here (prototype shows pending ones for testing).
+  // Shows pending + confirmed reports (see public_reports in supabase/schema.sql).
   let reports;
   try {
     reports = await loadReports();
@@ -60,7 +60,7 @@ async function showThefts() {
       `<strong>Reported theft</strong>`,
       `Vehicle: ${r.vehicleType}`,
       `Reported: ${formatDateTime(r.submittedAt)}`,
-      r.status === "pending" ? `<em>Pending review (shown for testing)</em>` : "",
+      r.status === "pending" ? `<em>Pending review</em>` : "",
     ].filter(Boolean).join("<br>");
 
     L.circleMarker([r.location.lat, r.location.lng], {

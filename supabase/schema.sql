@@ -13,7 +13,7 @@ create table public.reports (
   id            uuid primary key default gen_random_uuid(),
   submitted_at  timestamptz not null default now(),
   status        text not null default 'pending'
-                check (status in ('pending', 'ai_approved', 'ai_rejected', 'human_confirmed', 'human_rejected')),
+                check (status in ('pending', 'human_confirmed', 'human_rejected')),  -- reviewed by the team only
 
   -- Required (must match the report form)
   lat           double precision not null check (lat between 38.9800 and 38.9980),    -- CAMPUS_BOUNDS in js/common.js
@@ -81,12 +81,12 @@ grant execute on function public.is_team_member() to authenticated;
 
 -- ---------- Public map data (no names) ----------
 -- Only the columns the map needs. Runs with the owner's rights, so it can read reports even though
--- the public can't. PROTOTYPE: includes 'pending' so test reports show up before AI review exists —
+-- the public can't. PROTOTYPE: includes 'pending' so new reports show up before the team reviews them —
 -- remove 'pending' once reports are reviewed (design: only approved reports go on the map).
 create view public.public_reports as
   select id, submitted_at, status, lat, lng, vehicle_type
   from public.reports
-  where status in ('pending', 'ai_approved', 'human_confirmed');
+  where status in ('pending', 'human_confirmed');
 
 -- The view must be read-only for the public (otherwise someone could change a report through it).
 revoke all on public.public_reports from anon, authenticated;

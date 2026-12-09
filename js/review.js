@@ -3,14 +3,13 @@
 
 const sb = USE_DATABASE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+// Every report is reviewed by the team (no AI review). Database values keep their original names.
 const STATUS_LABELS = {
   pending: "Pending",
-  ai_approved: "AI approved",
-  ai_rejected: "AI rejected",
-  human_confirmed: "Human confirmed",
-  human_rejected: "Human rejected",
+  human_confirmed: "Confirmed",
+  human_rejected: "Rejected",
 };
-const FILTERS = ["pending", "ai_approved", "ai_rejected", "human_confirmed", "human_rejected", "all"];
+const FILTERS = ["pending", "human_confirmed", "human_rejected", "all"];
 
 let reports = [];
 let filter = "pending";
@@ -146,7 +145,7 @@ $("review-tools").addEventListener("click", (e) => {
 });
 
 // ---------- CSV export for UMPD ----------
-// Exports the reports currently shown. The status column says "AI approved" vs "Human confirmed" (design 6.3).
+// Exports the reports currently shown, with each one's review status.
 $("export-csv").addEventListener("click", () => {
   const columns = [
     ["Report ID", (r) => r.id],

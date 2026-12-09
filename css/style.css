@@ -462,8 +462,7 @@ footer{
 .review-card dd{margin:0;overflow-wrap:anywhere;}
 .review-actions{display:flex;flex-wrap:wrap;gap:10px;}
 .status-pill{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#eee;color:#333;}
-.status-ai_approved{background:#e6f4ea;color:#1e6b34;}
-.status-ai_rejected,.status-human_rejected{background:#fdecee;color:#8a1022;}
+.status-human_rejected{background:#fdecee;color:#8a1022;}
 .status-human_confirmed{background:#1e6b34;color:#fff;}
 .status-pending{background:#fff4d6;color:#7a5a00;}
 @media (max-width:560px){

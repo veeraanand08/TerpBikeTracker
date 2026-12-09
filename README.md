@@ -35,6 +35,7 @@ data/bike-parking.json
 scripts/update_bike_parking.py
 supabase/schema.sql   database setup for a NEW project (includes every update file)
 supabase/update_01_review_and_limits.sql   review tracking + spam limit (for projects set up before 2026-12-09)
+supabase/update_02_remove_ai_review.sql    removes the AI statuses (run after update_01)
 ```
 
 ## Run it on your computer
@@ -57,7 +58,7 @@ Then open http://localhost:8000
    - **Never** commit the `service_role` key.
 5. Run the site locally, submit a made-up report, and check it shows up in **Table Editor → reports** and on the Campus Map.
 
-**Already set up the database before 2026-12-09?** Run `supabase/update_01_review_and_limits.sql` once in the SQL Editor.
+**Already set up the database before 2026-12-09?** Run `supabase/update_01_review_and_limits.sql`, then `supabase/update_02_remove_ai_review.sql`, once each in the SQL Editor (skip any you've already run).
 
 ## Team review page (`review.html`)
 
@@ -91,6 +92,7 @@ Every push to `main` updates the live site.
 ## Prototype limits
 
 - Reports are **not** sent to UMPD.
-- The map shows `pending` reports too, so test reports appear before AI review exists.
-- AI review, human review queue, police export and monthly report are not built yet.
+- The map shows `pending` (not yet reviewed) reports too.
+- Reports are reviewed by the team only — there is no AI review.
+- The CSV export exists, but nothing is sent to UMPD automatically. The monthly report is not built yet.
 - Use made-up test data only.

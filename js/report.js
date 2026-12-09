@@ -73,7 +73,7 @@ form.addEventListener("submit", async (e) => {
   const report = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     submittedAt: new Date().toISOString(),
-    status: "pending", // later: ai_approved / ai_rejected / human_confirmed / human_rejected
+    status: "pending", // the team then sets human_confirmed or human_rejected on review.html
     location: { lat, lng },
     lastSeen: new Date(value("last-seen")).toISOString(),
     discovered: new Date(value("discovered")).toISOString(),
