@@ -49,7 +49,7 @@ function validate() {
   return errors;
 }
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const errors = validate();
 
@@ -78,13 +78,28 @@ form.addEventListener("submit", (e) => {
     description: value("description") || null,
   };
 
-  if (!saveReport(report)) {
-    errorBox.textContent = "Couldn't save the report in this browser (storage may be blocked).";
+  // Disable the button while saving so a slow connection can't cause double reports
+  const submitBtn = form.querySelector("button[type=submit]");
+  submitBtn.disabled = true;
+  let saved = false;
+  try {
+    saved = await saveReport(report);
+  } catch (err) {
+    console.error(err);
+  }
+  submitBtn.disabled = false;
+
+  if (!saved) {
+    errorBox.textContent = USE_DATABASE
+      ? "Couldn't send your report. Check your internet connection and try again."
+      : "Couldn't save the report in this browser (storage may be blocked).";
     errorBox.classList.remove("hidden");
+    errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
 
   form.classList.add("hidden");
   document.getElementById("success").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
+  form.dispatchEvent(new CustomEvent("report-saved")); // starts the "submitted" animation in report.html
 });

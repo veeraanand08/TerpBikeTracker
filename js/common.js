@@ -9,9 +9,34 @@ const MAX_REPORT_AGE_DAYS = 14;
 
 const STORAGE_KEY = "umdTheftReports";
 
-// PROTOTYPE STORAGE: reports are saved only in this browser (localStorage).
-// This will be replaced by a real database (planned: Supabase) so everyone sees the same reports.
-function loadReports() {
+// ---------- Report storage ----------
+// With SUPABASE_URL + SUPABASE_ANON_KEY set in js/config.js, reports go to the shared database.
+// Without them (test mode), reports are saved only in this browser (localStorage).
+const USE_DATABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+function supabaseHeaders() {
+  return {
+    apikey: SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    "Content-Type": "application/json",
+  };
+}
+
+// Reports for the public map. From the database this is the name-free `public_reports` view,
+// so these objects only have id, submittedAt, status, location and vehicleType.
+async function loadReports() {
+  if (USE_DATABASE) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/public_reports?select=*`, { headers: supabaseHeaders() });
+    if (!res.ok) throw new Error(`Loading reports failed: HTTP ${res.status}`);
+    const rows = await res.json();
+    return rows.map((r) => ({
+      id: r.id,
+      submittedAt: r.submitted_at,
+      status: r.status,
+      location: { lat: r.lat, lng: r.lng },
+      vehicleType: r.vehicle_type,
+    }));
+  }
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
   } catch {
@@ -19,10 +44,31 @@ function loadReports() {
   }
 }
 
-function saveReport(report) {
-  const reports = loadReports();
-  reports.push(report);
+// Returns true if the report was saved. The database sets id, submitted_at and status itself.
+async function saveReport(report) {
+  if (USE_DATABASE) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/reports`, {
+      method: "POST",
+      headers: { ...supabaseHeaders(), Prefer: "return=minimal" }, // the public can't read reports back
+      body: JSON.stringify({
+        lat: report.location.lat,
+        lng: report.location.lng,
+        last_seen: report.lastSeen,
+        discovered: report.discovered,
+        vehicle_type: report.vehicleType,
+        reporter_name: report.reporterName,
+        lock_type: report.lockType,
+        brand: report.brand,
+        serial: report.serial,
+        description: report.description,
+      }),
+    });
+    if (!res.ok) console.error("Saving report failed:", res.status, await res.text());
+    return res.ok;
+  }
   try {
+    const reports = await loadReports();
+    reports.push(report);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
     return true;
   } catch {

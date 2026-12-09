@@ -427,6 +427,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/common.js"></script>
   <script src="js/report.js"></script>
   <script>
@@ -454,16 +455,12 @@
         frame.src = 'about:blank';
       }
 
-      // Trigger on the capturing phase of submit, AFTER report.js's own
-      // listener (added first) has already run validation + saved the report.
-      // We only show the animation if report.js reveals #success.
-      form.addEventListener('submit', () => {
-        // Defer so report.js's own submit handler runs first.
-        setTimeout(() => {
-          if (!successPanel.classList.contains('hidden')) {
-            showAnimation();
-          }
-        }, 0);
+      // report.js fires "report-saved" once the report is actually saved
+      // (saving to the database can take a moment, so we wait for it).
+      form.addEventListener('report-saved', () => {
+        if (!successPanel.classList.contains('hidden')) {
+          showAnimation();
+        }
       });
 
       // Escape hatches so the overlay can never trap the page:
@@ -529,5 +526,6 @@
       recalc();
     })();
   </script>
+  <script src="js/nav.js"></script>
 </body>
 </html>

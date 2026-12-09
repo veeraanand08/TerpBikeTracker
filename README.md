@@ -19,16 +19,19 @@ Plain HTML, CSS and JavaScript — no build step, no installs.
 
 - **Map:** [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles and [leaflet.heat](https://github.com/Leaflet/Leaflet.heat) for the heat map (loaded from a CDN)
 - **Bike parking:** saved snapshot in `data/bike-parking.json`, from OpenStreetMap. Refresh with `python scripts/update_bike_parking.py`
-- **Reports:** saved in the browser's localStorage **for now only** — each person only sees their own test reports. To be replaced with a real database.
+- **Reports:** a shared [Supabase](https://supabase.com) database (see **Connect the database** below). Until `js/config.js` has the keys, the site runs in **test mode** and saves reports only in your own browser.
 
 ```
-index.html  info.html  report.html  map.html
+index.html  info.html  report.html  map.html  crash-animation.html
 css/style.css
-js/common.js     shared settings (campus bounds, 2-week rule, storage helpers)
+js/config.js     Supabase URL + public key (empty = test mode)
+js/common.js     shared settings (campus bounds, 2-week rule) + save/load reports
+js/nav.js        phone menu
 js/report.js     reporting form
 js/map.js        campus map
 data/bike-parking.json
 scripts/update_bike_parking.py
+supabase/schema.sql   database tables + privacy rules
 ```
 
 ## Run it on your computer
@@ -41,6 +44,18 @@ python -m http.server 8000
 
 Then open http://localhost:8000
 
+## Connect the database (Supabase, free)
+
+1. Make a free account at https://supabase.com → **New project** (any name, e.g. `terpbiketrack`; save the database password somewhere safe).
+2. **SQL Editor → New query** → paste all of `supabase/schema.sql` → **Run**.
+3. **Authentication → Sign In / Providers** → turn **off** "Allow new users to sign up" (only the team should ever have logins).
+4. **Project Settings → API**: copy the **Project URL** and the **anon public** key into `js/config.js`.
+   - The anon key is safe to commit — the rules in `schema.sql` limit it to submitting reports and reading name-free map data.
+   - **Never** commit the `service_role` key.
+5. Run the site locally, submit a made-up report, and check it shows up in **Table Editor → reports** and on the Campus Map.
+
+Full reports (with names) are only visible in the Supabase dashboard, so only people you invite to the Supabase project can see them.
+
 ## Put it online (GitHub Pages, free)
 
 1. Repo: https://github.com/veeraanand08/TerpBikeTracker
@@ -52,6 +67,7 @@ Every push to `main` updates the live site.
 
 ## Prototype limits
 
-- Reports are **not** sent to UMPD and are only stored in your own browser.
+- Reports are **not** sent to UMPD.
+- The map shows `pending` reports too, so test reports appear before AI review exists.
 - AI review, human review queue, police export and monthly report are not built yet.
 - Use made-up test data only.

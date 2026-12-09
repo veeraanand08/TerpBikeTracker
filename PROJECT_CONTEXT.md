@@ -11,7 +11,7 @@
 | **Shared portfolio** | Google Drive folder `UMD-Bike-Theft-Project` (link: _add here_) |
 | **Current phase** | Phase 3 — Bare-bones website prototype (home, info, report form, campus map) |
 | **App name** | TerpBikeTrack |
-| **Last updated** | 2026-11-04 |
+| **Last updated** | 2026-12-09 |
 
 ---
 
@@ -156,7 +156,7 @@ We work in small phases. Each phase ends with something we can show and test.
 | **1. System design** | Fields, privacy, review pipeline, monthly report concept | Section 6 of this file agreed by team | ✅ Mostly done (see open questions) |
 | **2. Repo + tech stack** | Choose stack, create GitHub repo, add this file to it | Repo exists, link added above | ✅ Stack chosen (section 8); repo created and first commit pushed. GitHub Pages still needs turning on |
 | **3. Reporting form** | Working form with required/optional fields, map pin, time window | Teammates can submit made-up reports in < 60 s | 🟨 Built (`report.html`); not timed yet |
-| **4. Storage** | Database for reports with statuses | Reports persist and can be listed by status | ⬜ (prototype uses browser localStorage only) |
+| **4. Storage** | Database for reports with statuses | Reports persist and can be listed by status | 🟨 Code ready (Supabase, `supabase/schema.sql` + `js/config.js`); Supabase project not created yet, so site still runs in test mode |
 | **5. AI review** | AI first-pass checks from 6.3 + human review queue | Tested on ~10–30 synthetic reports incl. deliberately bad ones | ⬜ |
 | **6. Density map** | Public anonymous map from approved reports | Map shows synthetic reports correctly, no names | 🟨 Map built (`map.html`): bike parking + theft pins, no names, and a Regular map / Heat map switch. Still shows pending reports (for testing) — should show approved only |
 | **7. Police export** | Export (CSV/PDF) with names + status | Export generated from synthetic data | ⬜ |
@@ -182,20 +182,25 @@ We work in small phases. Each phase ends with something we can show and test.
 | Pages | `index.html`, `info.html`, `report.html`, `map.html` | Same pages, possibly moved to a framework (e.g., Next.js) if needed |
 | Map | Leaflet 1.9.4 + OpenStreetMap tiles + leaflet.heat 0.2.0 for the heat map (all CDN) | Time-of-day filter on the map |
 | Bike parking data | Snapshot from OpenStreetMap in `data/bike-parking.json` (231 spots, 2026-10-30) | Refresh with `python scripts/update_bike_parking.py` |
-| Report storage | Browser **localStorage** — each person sees only their own test reports | Shared database (planned: Supabase free tier) |
+| Report storage | **Supabase** (Postgres) once `js/config.js` has the keys; until then test mode = browser localStorage | Team review page with login |
 | AI review | Not built | Server-side call to Claude/ChatGPT API with the name removed |
 | Hosting | Local: `python -m http.server 8000` (from the repo folder, then open http://localhost:8000). Online: GitHub Pages from `main` | Vercel if a server is needed |
 
 **Code layout**
 ```
-index.html  info.html  report.html  map.html
-css/style.css        site styles (UMD-style header: red top bar + white logo bar)
-js/common.js     shared settings: CAMPUS_BOUNDS, MAX_REPORT_AGE_DAYS (14), storage helpers
+index.html       home page (has its own inline <style>, does NOT load css/style.css)
+info.html  report.html  map.html
+crash-animation.html  "report submitted" turtle + bike animation, shown in a frame after a report is sent
+css/style.css    site styles for info/report/map (red top bar, header, footer, forms, map)
+js/nav.js        phone menu (☰ button); loaded on every page
+js/config.js     SUPABASE_URL + SUPABASE_ANON_KEY (empty = test mode, reports saved in this browser only)
+js/common.js     shared settings: CAMPUS_BOUNDS, MAX_REPORT_AGE_DAYS (14); loadReports/saveReport (Supabase or localStorage)
 js/report.js     form: map pin picker, validation, save
 js/map.js        campus map: bike parking layer, theft pins, heat map + view switch
-img/logo.svg     app logo (simplified Maryland flag, not the official UMD logo)
+img/logo.svg     old Maryland-flag logo (no longer used; header now draws its own logo inline)
 data/bike-parking.json
 scripts/update_bike_parking.py
+supabase/schema.sql  database: reports table, privacy rules, team_members, name-free public_reports view
 README.md        how to run locally + deploy to GitHub Pages
 ```
 
@@ -228,6 +233,7 @@ Constraints to keep in mind:
 - [ ] How will students find out about the app? No reports = no data.
 - [ ] Has UMPD agreed to receive exports? What format do they want?
 - [ ] Campus bounds in `js/common.js` are a rough rectangle — replace with the real campus outline?
+- [ ] Should students sign in with a UMD email to report? Cuts spam/fake reports, but adds a step and makes reports less anonymous.
 - [ ] The form currently blocks reports > 14 days old outright; the design (6.3) says the AI rejects them and a human reviews. Keep the hard block or let them through to review?
 
 ## 10. Decision log
@@ -246,6 +252,7 @@ Constraints to keep in mind:
 | 2026-10-30 | App name is **TerpBikeTrack** (GitHub repo: `TerpBikeTracker`) | Team choice; replaces placeholder "TerpTrack" |
 | 2026-11-04 | Header styled like umd.edu (red top bar, white bar with logo + nav), but with our own Maryland-flag logo, not the official UMD logo | Looks familiar to UMD students without implying it is an official university site; the UMD logo is trademarked |
 | 2026-11-04 | Heat map: 1 report shows faint, 3+ overlapping reports show full red | Matches the "3 reports = hotspot" rule so one report doesn't look like a hotspot |
+| 2026-12-09 | Database is **Supabase**; public reads go through a name-free view, the table itself is never publicly readable | Free, works with a static site (no server to run), and makes the "name never on the map" rule enforced by the database, not just the page |
 
 ## 11. Current status
 
@@ -257,12 +264,15 @@ Constraints to keep in mind:
 - Google Drive portfolio structure.
 - Bare-bones website: home, info, report form and campus map (bike parking + theft pins). Tested locally.
 - Heat map view on the campus map (switch between Regular map and Heat map). Tested with synthetic reports.
+- New look (Adeyanju's `test-ade` branch): redesigned home page and report page, new header, "report submitted" animation. Merged into `main` locally on 2026-12-09, plus fixes: new header on Map + Info pages, working phone menu.
 - GitHub repo created and code pushed: https://github.com/veeraanand08/TerpBikeTracker
 
 **Next up**
 1. Turn on GitHub Pages so the live site works, and add teammates as repo collaborators.
 2. Time the report form with teammates against the 60-second goal.
-3. Replace localStorage with a shared database (Supabase) so everyone sees the same reports.
+3. **Database — code is written, needs setup:** create the Supabase project, run `supabase/schema.sql`, turn off public sign-ups, paste the URL + anon key into `js/config.js` (steps in `README.md`). Then test with made-up reports.
+   - Already built: anyone can submit (only as `pending`, within 14 days, on campus); nobody can read the reports table through the public API; the map reads the name-free `public_reports` view; team access via `team_members`.
+   - Still to build: team review page with login (approve/reject, export CSV for UMPD); spam protection on the form (e.g. Cloudflare Turnstile) before going public; "Add to Home Screen" app manifest.
 4. Resolve the AI-review privacy question (strip names before AI review).
 
 ## 12. Changelog
@@ -274,7 +284,9 @@ Constraints to keep in mind:
 | 2026-10-30 | Veera / Claude | Renamed app TerpTrack → TerpBikeTrack across site, README and script |
 | 2026-10-30 | Veera / Claude | Added GitHub repo + live site links, team list, git workflow; marked Phase 2 done |
 | 2026-11-04 | Veera / Claude | New UMD-style header on all pages + Maryland-flag logo (`img/logo.svg`) |
-| 2026-11-04 | Veera / Claude | Added heat map view + Regular/Heat map switch to the campus map; not committed yet |
+| 2026-11-04 | Veera / Claude | Added heat map view + Regular/Heat map switch to the campus map |
+| 2026-12-09 | Veera / Claude | Merged `test-ade` (new home/report design + submit animation) into local `main`; fixed Map/Info headers and phone menu; wrote database plan (Next up #3) and UMD-login open question |
+| 2026-12-09 | Veera / Claude | Wrote Supabase database setup (`supabase/schema.sql`) and connected the site (`js/config.js`, `js/common.js`); site stays in test mode until keys are added. Tested with a fake database; SQL not yet run on real Supabase |
 
 ---
 

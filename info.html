@@ -7,25 +7,41 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Top utility bar -->
+  <div class="topbar">
+    <div class="topbar__left">TERPBIKETRACK <span class="dot">/</span> A UMD STUDENT PROJECT</div>
+    <div class="topbar__right"><span class="pulse"></span> PROTOTYPE IN DEVELOPMENT</div>
+  </div>
+
+  <!-- Header / Nav -->
   <header class="site-header">
-    <div class="topbar">
-      <span class="topbar-name">TerpBikeTrack</span><span class="topbar-sep">|</span>A UMD Student Project
-    </div>
-    <div class="inner">
-      <a class="brand" href="index.html">
-        <img class="brand-logo" src="img/logo.svg" alt="" width="52" height="52">
-        <span class="brand-text">
-          <span class="brand-small">UMD Bike &amp; Scooter</span>
-          <span class="brand-big">TerpBikeTrack</span>
-        </span>
-      </a>
-      <nav class="nav">
-        <a href="index.html">Home</a>
-        <a href="info.html" class="active">Info</a>
-        <a href="report.html">Report a Theft</a>
-        <a href="map.html">Campus Map</a>
-      </nav>
-    </div>
+    <a href="index.html" class="brand">
+      <div class="brand__mark">
+        <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <rect width="48" height="24" fill="#E21833"/>
+          <rect y="24" width="48" height="24" fill="#FFD200"/>
+          <rect width="24" height="24" fill="#000"/>
+          <rect x="24" y="24" width="24" height="24" fill="#000"/>
+          <circle cx="12" cy="12" r="3" fill="#fff"/>
+          <circle cx="36" cy="36" r="3" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="brand__text">
+        <span class="brand__kicker">UMD Bike &amp; Scooter</span>
+        <span class="brand__name">TerpBike<em>Track</em></span>
+      </div>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html" class="nav__link">Home</a>
+      <a href="info.html" class="nav__link nav__link--active">Info</a>
+      <a href="report.html" class="nav__btn">Report a Theft</a>
+      <a href="map.html" class="nav__link">Campus Map</a>
+    </nav>
+
+    <button class="nav__toggle" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </header>
 
   <main>
@@ -82,5 +98,6 @@
   </main>
 
   <footer>ENES256 AI Team Project · University of Maryland · Prototype</footer>
+  <script src="js/nav.js"></script>
 </body>
 </html>

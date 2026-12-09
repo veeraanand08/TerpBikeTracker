@@ -1,0 +1,80 @@
+-- TerpBikeTrack database setup (Supabase / Postgres).
+-- Run this once: Supabase dashboard → SQL Editor → New query → paste this whole file → Run.
+--
+-- Privacy rules this enforces:
+--   * Anyone can SUBMIT a report, but nobody can read the reports table through the public API.
+--   * The public map reads `public_reports`, a view with NO name (or other details) in it.
+--   * Only team members (listed in team_members) can read full reports or change their status.
+--     For now the team views reports in the Supabase dashboard (Table Editor), which is already private.
+
+-- ---------- Reports ----------
+create table public.reports (
+  id            uuid primary key default gen_random_uuid(),
+  submitted_at  timestamptz not null default now(),
+  status        text not null default 'pending'
+                check (status in ('pending', 'ai_approved', 'ai_rejected', 'human_confirmed', 'human_rejected')),
+
+  -- Required (must match the report form)
+  lat           double precision not null check (lat between 38.9800 and 38.9980),    -- CAMPUS_BOUNDS in js/common.js
+  lng           double precision not null check (lng between -76.9560 and -76.9310),
+  last_seen     timestamptz not null,
+  discovered    timestamptz not null,
+  vehicle_type  text not null check (vehicle_type in ('bike', 'e-bike', 'e-scooter', 'other')),
+  reporter_name text not null check (char_length(reporter_name) between 1 and 100),  -- police exports only
+
+  -- Optional
+  lock_type     text check (lock_type in ('u-lock', 'cable', 'chain', 'folding', 'none')),
+  brand         text check (char_length(brand) <= 100),
+  serial        text check (char_length(serial) <= 100),
+  description   text check (char_length(description) <= 1000),
+
+  check (last_seen <= discovered)
+);
+
+alter table public.reports enable row level security;
+
+-- ---------- Team members (who can see full reports) ----------
+-- Add someone after they have a login: Authentication → Users → copy their user id, then
+--   insert into public.team_members (user_id, email) values ('<their user id>', '<their email>');
+create table public.team_members (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email   text
+);
+alter table public.team_members enable row level security;  -- no policies: not readable through the API
+
+create function public.is_team_member() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.team_members where user_id = auth.uid());
+$$;
+
+-- ---------- Who can do what ----------
+-- Anyone can submit, but only as a new 'pending' report, discovered within the last 14 days
+-- (MAX_REPORT_AGE_DAYS in js/common.js) and not in the future.
+create policy "anyone can submit a pending report" on public.reports
+  for insert to anon, authenticated
+  with check (
+    status = 'pending'
+    and discovered <= now() + interval '5 minutes'
+    and discovered >= now() - interval '14 days'
+  );
+
+create policy "team can read reports" on public.reports
+  for select to authenticated using (public.is_team_member());
+
+create policy "team can review reports" on public.reports
+  for update to authenticated using (public.is_team_member()) with check (public.is_team_member());
+
+-- No delete policy: reports can only be deleted from the dashboard.
+
+-- ---------- Public map data (no names) ----------
+-- Only the columns the map needs. Runs with the owner's rights, so it can read reports even though
+-- the public can't. PROTOTYPE: includes 'pending' so test reports show up before AI review exists —
+-- remove 'pending' once reports are reviewed (design: only approved reports go on the map).
+create view public.public_reports as
+  select id, submitted_at, status, lat, lng, vehicle_type
+  from public.reports
+  where status in ('pending', 'ai_approved', 'human_confirmed');
+
+-- The view must be read-only for the public (otherwise someone could change a report through it).
+revoke all on public.public_reports from anon, authenticated;
+grant select on public.public_reports to anon, authenticated;

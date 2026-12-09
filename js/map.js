@@ -17,6 +17,7 @@ const statusEl = document.getElementById("map-status");
 // ---------- Bike parking (saved snapshot of OpenStreetMap data) ----------
 // Loaded from data/bike-parking.json because the live OpenStreetMap API can take 30+ seconds.
 // Refresh the snapshot with: python scripts/update_bike_parking.py
+// Each loader returns a short line for the status text under the legend.
 async function loadBikeParking() {
   try {
     const res = await fetch("data/bike-parking.json");
@@ -35,18 +36,24 @@ async function loadBikeParking() {
       }).bindPopup(lines.join("<br>")).addTo(parkingLayer);
     });
 
-    statusEl.textContent = `${spots.length} bike parking spots (OpenStreetMap data from ${downloaded}) · ${theftCount} reported ${theftCount === 1 ? "theft" : "thefts"}.`;
+    return `${spots.length} bike parking spots (OpenStreetMap data from ${downloaded})`;
   } catch (err) {
     console.error("Bike parking load failed:", err);
-    statusEl.textContent = "Couldn't load bike parking data.";
+    return "Couldn't load bike parking data";
   }
 }
 
 // ---------- Reported thefts ----------
 // The name is never shown here. Only location, time reported, vehicle type and status.
-function showThefts() {
+async function showThefts() {
   // TODO: once AI review exists, only show approved reports here (prototype shows pending ones for testing).
-  const reports = loadReports();
+  let reports;
+  try {
+    reports = await loadReports();
+  } catch (err) {
+    console.error(err);
+    return "Couldn't load theft reports";
+  }
   heatLayer.setLatLngs(reports.map((r) => [r.location.lat, r.location.lng]));
   reports.forEach((r) => {
     const popup = [
@@ -60,7 +67,8 @@ function showThefts() {
       radius: 8, color: "#b5122a", weight: 2, fillColor: "#e21833", fillOpacity: 0.85,
     }).bindPopup(popup).addTo(theftLayer);
   });
-  return reports.length;
+  const n = reports.length;
+  return `${n} reported ${n === 1 ? "theft" : "thefts"}${USE_DATABASE ? "" : " (test mode: only reports from this browser)"}`;
 }
 
 // ---------- Regular map / Heat map switch ----------
@@ -82,5 +90,6 @@ document.querySelectorAll(".view-toggle button").forEach((b) => {
   b.addEventListener("click", () => setView(b.dataset.view));
 });
 
-const theftCount = showThefts();
-loadBikeParking();
+Promise.all([loadBikeParking(), showThefts()]).then((lines) => {
+  statusEl.textContent = lines.join(" · ") + ".";
+});
