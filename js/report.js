@@ -62,6 +62,13 @@ form.addEventListener("submit", async (e) => {
   }
   errorBox.classList.add("hidden");
 
+  // Bot trap filled in (people can't see it): act like it worked, but don't save anything
+  if (value("website")) {
+    form.classList.add("hidden");
+    document.getElementById("success").classList.remove("hidden");
+    return;
+  }
+
   const { lat, lng } = pin.getLatLng();
   const report = {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
@@ -82,17 +89,19 @@ form.addEventListener("submit", async (e) => {
   const submitBtn = form.querySelector("button[type=submit]");
   submitBtn.disabled = true;
   let saved = false;
+  let message = USE_DATABASE
+    ? "Couldn't send your report. Check your internet connection and try again."
+    : "Couldn't save the report in this browser (storage may be blocked).";
   try {
     saved = await saveReport(report);
   } catch (err) {
     console.error(err);
+    message = err.message || message;
   }
   submitBtn.disabled = false;
 
   if (!saved) {
-    errorBox.textContent = USE_DATABASE
-      ? "Couldn't send your report. Check your internet connection and try again."
-      : "Couldn't save the report in this browser (storage may be blocked).";
+    errorBox.textContent = message;
     errorBox.classList.remove("hidden");
     errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
     return;

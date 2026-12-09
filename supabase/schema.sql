@@ -1,5 +1,6 @@
 -- TerpBikeTrack database setup (Supabase / Postgres).
--- Run this once: Supabase dashboard → SQL Editor → New query → paste this whole file → Run.
+-- Run this once on a NEW project: Supabase dashboard → SQL Editor → New query → paste this whole file → Run.
+-- It already includes every update_XX file. (An existing project runs only the update files it hasn't run yet.)
 --
 -- Privacy rules this enforces:
 --   * Anyone can SUBMIT a report, but nobody can read the reports table through the public API.
@@ -27,6 +28,10 @@ create table public.reports (
   brand         text check (char_length(brand) <= 100),
   serial        text check (char_length(serial) <= 100),
   description   text check (char_length(description) <= 1000),
+
+  -- Set automatically when a team member changes the status (see stamp_review below)
+  reviewed_by   uuid references auth.users (id) on delete set null,
+  reviewed_at   timestamptz,
 
   check (last_seen <= discovered)
 );
@@ -70,7 +75,8 @@ create policy "team can review reports" on public.reports
 -- The public may only fill in the form fields — never id, submitted_at or status.
 grant insert (lat, lng, last_seen, discovered, vehicle_type, reporter_name, lock_type, brand, serial, description)
   on public.reports to anon, authenticated;
-grant select, update on public.reports to authenticated;  -- still limited to team members by the policies above
+grant select on public.reports to authenticated;          -- still limited to team members by the policies above
+grant update (status) on public.reports to authenticated; -- reviewers can only change the status
 grant execute on function public.is_team_member() to authenticated;
 
 -- ---------- Public map data (no names) ----------
@@ -85,3 +91,45 @@ create view public.public_reports as
 -- The view must be read-only for the public (otherwise someone could change a report through it).
 revoke all on public.public_reports from anon, authenticated;
 grant select on public.public_reports to anon, authenticated;
+
+-- ---------- Review tracking + spam rate limit (same as update_01) ----------
+create schema if not exists private;  -- not exposed through the website API
+
+create function private.stamp_review() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.status is distinct from old.status then
+    new.reviewed_by := auth.uid();
+    new.reviewed_at := now();
+  end if;
+  return new;
+end $$;
+
+create trigger stamp_review before update on public.reports
+  for each row execute function private.stamp_review();
+
+-- ---------- Spam rate limit ----------
+-- At most 10 reports per hour from one internet connection. The connection's address is stored only
+-- as a hash and deleted after a day. Campus Wi-Fi can share addresses, so keep this limit generous.
+create table private.submit_log (
+  ip_hash text not null,
+  at      timestamptz not null default now()
+);
+create index on private.submit_log (ip_hash, at);
+alter table private.submit_log enable row level security;  -- no policies: only the trigger below uses it
+
+create function private.limit_submissions() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  h text := md5(split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', 'unknown'), ',', 1));
+begin
+  delete from private.submit_log where at < now() - interval '1 day';
+  if (select count(*) from private.submit_log where ip_hash = h and at > now() - interval '1 hour') >= 10 then
+    raise exception 'Too many reports from this connection. Try again later.';
+  end if;
+  insert into private.submit_log (ip_hash) values (h);
+  return new;
+end $$;
+
+create trigger limit_submissions before insert on public.reports
+  for each row execute function private.limit_submissions();

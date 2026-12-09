@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Review – TerpBikeTrack</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Top utility bar -->
+  <div class="topbar">
+    <div class="topbar__left">TERPBIKETRACK <span class="dot">/</span> A UMD STUDENT PROJECT</div>
+    <div class="topbar__right"><span class="pulse"></span> PROTOTYPE IN DEVELOPMENT</div>
+  </div>
+
+  <!-- Header / Nav -->
+  <header class="site-header">
+    <a href="index.html" class="brand">
+      <div class="brand__mark">
+        <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <rect width="48" height="24" fill="#E21833"/>
+          <rect y="24" width="48" height="24" fill="#FFD200"/>
+          <rect width="24" height="24" fill="#000"/>
+          <rect x="24" y="24" width="24" height="24" fill="#000"/>
+          <circle cx="12" cy="12" r="3" fill="#fff"/>
+          <circle cx="36" cy="36" r="3" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="brand__text">
+        <span class="brand__kicker">UMD Bike &amp; Scooter</span>
+        <span class="brand__name">TerpBike<em>Track</em></span>
+      </div>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html" class="nav__link">Home</a>
+      <a href="info.html" class="nav__link">Info</a>
+      <a href="report.html" class="nav__btn">Report a Theft</a>
+      <a href="map.html" class="nav__link">Campus Map</a>
+    </nav>
+
+    <button class="nav__toggle" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <h1>Team Review</h1>
+    <p class="lead">For the TerpBikeTrack team only. Confirm or reject reports, and export them for UMPD.</p>
+
+    <div id="review-error" class="error hidden" role="alert"></div>
+
+    <!-- Shown when signed out -->
+    <section id="login-panel" class="panel review-login hidden">
+      <h2>Sign in</h2>
+      <p class="hint">Team accounts are created in Supabase (Authentication → Users). There is no public sign-up.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn">Sign in</button>
+      </form>
+    </section>
+
+    <!-- Shown when signed in -->
+    <section id="review-panel" class="hidden">
+      <div class="review-bar">
+        <span>Signed in as <strong id="review-user"></strong></span>
+        <button type="button" id="sign-out" class="btn secondary">Sign out</button>
+      </div>
+
+      <p id="not-team" class="error hidden">
+        This account isn't on the team list, so no reports are shown. Ask a teammate to add you to
+        <code>team_members</code> (see README → "Add a team member").
+      </p>
+
+      <div id="review-tools" class="hidden">
+        <div class="review-toolbar">
+          <div class="view-toggle review-filters" role="group" aria-label="Filter by status"></div>
+          <button type="button" id="export-csv" class="btn secondary">Export CSV for UMPD</button>
+        </div>
+        <p id="review-count" class="hint"></p>
+        <div id="report-list" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>ENES256 AI Team Project · University of Maryland · Prototype</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>

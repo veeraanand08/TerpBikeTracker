@@ -385,6 +385,7 @@ legend{font-weight:700;padding:0 6px;}
   border-radius:var(--radius);
   padding:20px;
 }
+.bot-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;}
 .hidden{display:none;}
 
 /* ---------- Maps ---------- */
@@ -444,4 +445,28 @@ footer{
   font-size:.85rem;
   color:var(--muted);
   padding:16px;
+}
+
+/* ---------- Team review page ---------- */
+.review-login{max-width:420px;}
+.review-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
+.review-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.review-filters{flex-wrap:wrap;}
+.review-filters button{padding:8px 12px;font-size:.9rem;}
+.review-list{display:grid;gap:14px;}
+.review-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.review-card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;}
+.review-card .hint{margin:0;}
+.review-card dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0 0 14px;}
+.review-card dt{font-weight:600;color:var(--muted);}
+.review-card dd{margin:0;overflow-wrap:anywhere;}
+.review-actions{display:flex;flex-wrap:wrap;gap:10px;}
+.status-pill{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#eee;color:#333;}
+.status-ai_approved{background:#e6f4ea;color:#1e6b34;}
+.status-ai_rejected,.status-human_rejected{background:#fdecee;color:#8a1022;}
+.status-human_confirmed{background:#1e6b34;color:#fff;}
+.status-pending{background:#fff4d6;color:#7a5a00;}
+@media (max-width:560px){
+  .review-card dl{grid-template-columns:1fr;}
+  .review-card dt{margin-top:6px;}
 }

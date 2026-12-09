@@ -44,7 +44,9 @@ async function loadReports() {
   }
 }
 
-// Returns true if the report was saved. The database sets id, submitted_at and status itself.
+// Returns true if the report was saved, false if not. Throws an Error with a message for the person
+// when the database refuses for a reason they should see (the hourly limit in supabase/schema.sql).
+// The database sets id, submitted_at and status itself.
 async function saveReport(report) {
   if (USE_DATABASE) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/reports`, {
@@ -63,7 +65,13 @@ async function saveReport(report) {
         description: report.description,
       }),
     });
-    if (!res.ok) console.error("Saving report failed:", res.status, await res.text());
+    if (!res.ok) {
+      const body = await res.text();
+      console.error("Saving report failed:", res.status, body);
+      if (body.includes("Too many reports")) {
+        throw new Error("Too many reports have been sent from this internet connection. Please try again in an hour.");
+      }
+    }
     return res.ok;
   }
   try {

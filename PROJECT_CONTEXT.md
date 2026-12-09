@@ -193,6 +193,7 @@ info.html  report.html  map.html
 crash-animation.html  "report submitted" turtle + bike animation, shown in a frame after a report is sent
 css/style.css    site styles for info/report/map (red top bar, header, footer, forms, map)
 js/nav.js        phone menu (☰ button); loaded on every page
+review.html + js/review.js   team-only review page: sign in (Supabase Auth), confirm/reject, CSV export for UMPD
 js/config.js     SUPABASE_URL + SUPABASE_ANON_KEY (empty = test mode, reports saved in this browser only)
 js/common.js     shared settings: CAMPUS_BOUNDS, MAX_REPORT_AGE_DAYS (14); loadReports/saveReport (Supabase or localStorage)
 js/report.js     form: map pin picker, validation, save
@@ -200,7 +201,8 @@ js/map.js        campus map: bike parking layer, theft pins, heat map + view swi
 img/logo.svg     old Maryland-flag logo (no longer used; header now draws its own logo inline)
 data/bike-parking.json
 scripts/update_bike_parking.py
-supabase/schema.sql  database: reports table, privacy rules, team_members, name-free public_reports view
+supabase/schema.sql  database for a NEW project: reports table, privacy rules, team_members, name-free public_reports view, review stamps, rate limit
+supabase/update_XX_*.sql  changes for an existing project — run each once, in order, in the SQL Editor
 README.md        how to run locally + deploy to GitHub Pages
 ```
 
@@ -233,6 +235,7 @@ Constraints to keep in mind:
 - [ ] How will students find out about the app? No reports = no data.
 - [ ] Has UMPD agreed to receive exports? What format do they want?
 - [ ] Campus bounds in `js/common.js` are a rough rectangle — replace with the real campus outline?
+- [ ] Is 10 reports/hour per connection right? Campus Wi-Fi may put many students behind one address — watch for "Too many reports" complaints.
 - [ ] Should students sign in with a UMD email to report? Cuts spam/fake reports, but adds a step and makes reports less anonymous.
 - [ ] The form currently blocks reports > 14 days old outright; the design (6.3) says the AI rejects them and a human reviews. Keep the hard block or let them through to review?
 
@@ -265,16 +268,29 @@ Constraints to keep in mind:
 - Bare-bones website: home, info, report form and campus map (bike parking + theft pins). Tested locally.
 - Heat map view on the campus map (switch between Regular map and Heat map). Tested with synthetic reports.
 - New look (Adeyanju's `test-ade` branch): redesigned home page and report page, new header, "report submitted" animation. Merged into `main` locally on 2026-12-09, plus fixes: new header on Map + Info pages, working phone menu.
+- Shared Supabase database live; team review page (`review.html`) with login + CSV export; hourly rate limit + bot trap. Rate limit and review sign-in checked on the real database 2026-12-09.
 - GitHub repo created and code pushed: https://github.com/veeraanand08/TerpBikeTracker
 
 **Next up**
-1. Turn on GitHub Pages so the live site works, and add teammates as repo collaborators.
-2. Time the report form with teammates against the 60-second goal.
-3. **Database is connected** (Supabase project `tjhbebuqxmknseomnfub`; dashboard access = Veera, invite teammates under Project Settings → General → Manage members).
-   - Working + tested 2026-12-09: site submits to the database; map loads every report; the public key can't read names, set a status, edit, delete, submit >14 days old / in the future / off campus, or read `team_members`.
-   - Note: this project does **not** auto-grant table permissions to the website — every new table/view needs explicit `grant`s (see end of `schema.sql`).
-   - Still to build: team review page with login (approve/reject, export CSV for UMPD); spam protection on the form (e.g. Cloudflare Turnstile) before going public; "Add to Home Screen" app manifest.
-4. Resolve the AI-review privacy question (strip names before AI review).
+
+_Built so far (2026-12-09): shared Supabase database (live, privacy rules tested), team review page with login + CSV export for UMPD, hourly rate limit + bot trap. Details: section 8 and `README.md`._
+
+To get the site online:
+1. Commit + push the latest work (review page, spam protection).
+2. Turn on GitHub Pages (Settings → Pages → Deploy from branch `main`, `/ (root)`). The repo must be public on a free GitHub plan.
+3. On the live site: submit a made-up report, **Confirm** it on `review.html`, and check it shows as confirmed — Confirm has only been tested against a fake database so far. Delete the test report after.
+4. Add teammates: GitHub collaborators; Supabase dashboard (Project Settings → General → Manage members); review-page logins (`README.md` → "Add a team member").
+
+Before telling students about it:
+5. Cloudflare Turnstile human check on the report form (needs a free Cloudflare account).
+6. Decide what the public map shows: right now it includes **pending** (unreviewed) reports. Design says only approved reports go on the map — change the `public_reports` view once reviewing keeps up.
+7. Time the report form with teammates against the 60-second goal.
+
+Later:
+8. AI first-pass review (strip names before the AI sees a report — see open questions).
+9. Monthly public theft report, built from human-confirmed reports.
+10. "Add to Home Screen" app manifest so it feels like a phone app.
+11. Get UMPD's OK on the CSV export format; outreach plan.
 
 ## 12. Changelog
 
@@ -289,6 +305,8 @@ Constraints to keep in mind:
 | 2026-12-09 | Veera / Claude | Merged `test-ade` (new home/report design + submit animation) into local `main`; fixed Map/Info headers and phone menu; wrote database plan (Next up #3) and UMD-login open question |
 | 2026-12-09 | Veera / Claude | Wrote Supabase database setup (`supabase/schema.sql`) and connected the site (`js/config.js`, `js/common.js`); site stays in test mode until keys are added. Tested with a fake database; SQL not yet run on real Supabase |
 | 2026-12-09 | Veera / Claude | Connected live Supabase project (URL + publishable key in `js/config.js`); added missing table grants to `schema.sql`; tested a real submission + 11 privacy/validation attack checks (all blocked) |
+| 2026-12-09 | Veera / Claude | Built team review page (`review.html`, `js/review.js`) + CSV export; added review stamps, status-only reviewer edits and hourly rate limit (`update_01_review_and_limits.sql`, also folded into `schema.sql`); bot-trap field on the form |
+| 2026-12-09 | Veera / Claude | Ran update_01 on live database (also enabled RLS on `private.submit_log`); confirmed rate limit tells connections apart and review sign-in works; rewrote Next up as a launch checklist |
 
 ---
 

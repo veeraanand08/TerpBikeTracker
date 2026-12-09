@@ -23,15 +23,18 @@ Plain HTML, CSS and JavaScript — no build step, no installs.
 
 ```
 index.html  info.html  report.html  map.html  crash-animation.html
+review.html      team-only review page (not in the menu)
 css/style.css
 js/config.js     Supabase URL + public key (empty = test mode)
 js/common.js     shared settings (campus bounds, 2-week rule) + save/load reports
 js/nav.js        phone menu
+js/review.js     team review page (review.html): sign in, confirm/reject, CSV export
 js/report.js     reporting form
 js/map.js        campus map
 data/bike-parking.json
 scripts/update_bike_parking.py
-supabase/schema.sql   database tables + privacy rules
+supabase/schema.sql   database setup for a NEW project (includes every update file)
+supabase/update_01_review_and_limits.sql   review tracking + spam limit (for projects set up before 2026-12-09)
 ```
 
 ## Run it on your computer
@@ -54,7 +57,27 @@ Then open http://localhost:8000
    - **Never** commit the `service_role` key.
 5. Run the site locally, submit a made-up report, and check it shows up in **Table Editor → reports** and on the Campus Map.
 
-Full reports (with names) are only visible in the Supabase dashboard, so only people you invite to the Supabase project can see them.
+**Already set up the database before 2026-12-09?** Run `supabase/update_01_review_and_limits.sql` once in the SQL Editor.
+
+## Team review page (`review.html`)
+
+Open `/review.html` (it's not in the menu). Team members sign in, see full reports with names, confirm or reject them, and export a CSV for UMPD.
+
+**Add a team member** (only someone with access to the Supabase dashboard can do this):
+1. **Authentication → Users → Add user → Create new user**: their email + a password, tick **Auto Confirm User**.
+2. **SQL Editor**, run (with their email):
+   ```sql
+   insert into public.team_members (user_id, email)
+   select id, email from auth.users where email = 'their.email@example.com';
+   ```
+
+Anyone who signs in but isn't in `team_members` sees no reports.
+
+## Spam protection
+
+- **Hourly limit:** the database accepts at most 10 reports per hour from one internet connection (connection address stored only as a hash, deleted after a day).
+- **Bot trap:** a hidden form field that people never see; if it's filled in, the report is silently dropped.
+- **Not yet:** a human check like Cloudflare Turnstile — add before advertising the site widely.
 
 ## Put it online (GitHub Pages, free)
 
