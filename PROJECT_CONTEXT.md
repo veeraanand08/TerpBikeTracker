@@ -7,7 +7,7 @@
 | **Course** | ENES256 (Fall 2026), University of Maryland — AI Team Project |
 | **Team** | Veera, Carl, Ahmad, Adeyanju |
 | **GitHub repo** | https://github.com/veeraanand08/TerpBikeTracker |
-| **Live site** | https://veeraanand08.github.io/TerpBikeTracker/ — _not live yet: turn on GitHub Pages (Settings → Pages → Deploy from branch `main`, root)_ |
+| **Live site** | https://veeraanand08.github.io/TerpBikeTracker/ (GitHub Pages from `main`, live since 2026-12-09; updates ~1 min after each push) |
 | **Shared portfolio** | Google Drive folder `UMD-Bike-Theft-Project` (link: _add here_) |
 | **Current phase** | Phase 3 — Bare-bones website prototype (home, info, report form, campus map) |
 | **App name** | TerpBikeTrack |
@@ -274,10 +274,10 @@ Constraints to keep in mind:
 
 _Built so far (2026-12-09): shared Supabase database (live, privacy rules tested), team review page with login + CSV export for UMPD, hourly rate limit + bot trap. Details: section 8 and `README.md`._
 
-To get the site online:
-1. Commit + push the latest work (review page, spam protection).
-2. Turn on GitHub Pages (Settings → Pages → Deploy from branch `main`, `/ (root)`). The repo must be public on a free GitHub plan.
-3. On the live site: submit a made-up report, **Confirm** it on `review.html`, and check it shows as confirmed — Confirm has only been tested against a fake database so far. Delete the test report after.
+To finish launching:
+1. ✅ Pushed + GitHub Pages turned on — site is live (checked 2026-12-09: all pages load, map reads the database, a live test report saved, phone menu works).
+2. Home page "3 active reports" card is fixed text from the design, not live data — make it count real reports or reword it.
+3. ✅ Confirm on `review.html` checked on the live database (2026-12-09): a confirmed report shows as `human_confirmed` in the public map data. Delete leftover test reports in Table Editor.
 4. Add teammates: GitHub collaborators; Supabase dashboard (Project Settings → General → Manage members); review-page logins (`README.md` → "Add a team member").
 
 Before telling students about it:
@@ -307,6 +307,7 @@ Later:
 | 2026-12-09 | Veera / Claude | Built team review page (`review.html`, `js/review.js`) + CSV export; added review stamps, status-only reviewer edits and hourly rate limit (`update_01_review_and_limits.sql`, also folded into `schema.sql`); bot-trap field on the form |
 | 2026-12-09 | Veera / Claude | Ran update_01 on live database (also enabled RLS on `private.submit_log`); confirmed rate limit tells connections apart and review sign-in works; rewrote Next up as a launch checklist |
 | 2026-12-09 | Veera / Claude | Removed AI review: AI statuses dropped from database (`update_02_remove_ai_review.sql`), review page (Pending/Confirmed/Rejected), info + home page text; rewrote design 6.3, phase 5, decisions, open questions. update_02 run on live database; map data + read-only view checked |
+| 2026-12-09 | Veera / Claude | Site live on GitHub Pages; checked every page, live map, review login, phone menu and a live test report |; Confirm verified on live database
 
 ---
 
