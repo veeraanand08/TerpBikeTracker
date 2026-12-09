@@ -66,6 +66,13 @@ create policy "team can review reports" on public.reports
 
 -- No delete policy: reports can only be deleted from the dashboard.
 
+-- Table permissions (newer Supabase projects don't grant these automatically).
+-- The public may only fill in the form fields — never id, submitted_at or status.
+grant insert (lat, lng, last_seen, discovered, vehicle_type, reporter_name, lock_type, brand, serial, description)
+  on public.reports to anon, authenticated;
+grant select, update on public.reports to authenticated;  -- still limited to team members by the policies above
+grant execute on function public.is_team_member() to authenticated;
+
 -- ---------- Public map data (no names) ----------
 -- Only the columns the map needs. Runs with the owner's rights, so it can read reports even though
 -- the public can't. PROTOTYPE: includes 'pending' so test reports show up before AI review exists —

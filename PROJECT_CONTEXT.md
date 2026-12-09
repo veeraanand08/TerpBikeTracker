@@ -156,7 +156,7 @@ We work in small phases. Each phase ends with something we can show and test.
 | **1. System design** | Fields, privacy, review pipeline, monthly report concept | Section 6 of this file agreed by team | ✅ Mostly done (see open questions) |
 | **2. Repo + tech stack** | Choose stack, create GitHub repo, add this file to it | Repo exists, link added above | ✅ Stack chosen (section 8); repo created and first commit pushed. GitHub Pages still needs turning on |
 | **3. Reporting form** | Working form with required/optional fields, map pin, time window | Teammates can submit made-up reports in < 60 s | 🟨 Built (`report.html`); not timed yet |
-| **4. Storage** | Database for reports with statuses | Reports persist and can be listed by status | 🟨 Code ready (Supabase, `supabase/schema.sql` + `js/config.js`); Supabase project not created yet, so site still runs in test mode |
+| **4. Storage** | Database for reports with statuses | Reports persist and can be listed by status | ✅ Live on Supabase (project `tjhbebuqxmknseomnfub`, Canada Central, free plan). Reports save to the shared database; privacy rules tested |
 | **5. AI review** | AI first-pass checks from 6.3 + human review queue | Tested on ~10–30 synthetic reports incl. deliberately bad ones | ⬜ |
 | **6. Density map** | Public anonymous map from approved reports | Map shows synthetic reports correctly, no names | 🟨 Map built (`map.html`): bike parking + theft pins, no names, and a Regular map / Heat map switch. Still shows pending reports (for testing) — should show approved only |
 | **7. Police export** | Export (CSV/PDF) with names + status | Export generated from synthetic data | ⬜ |
@@ -182,7 +182,7 @@ We work in small phases. Each phase ends with something we can show and test.
 | Pages | `index.html`, `info.html`, `report.html`, `map.html` | Same pages, possibly moved to a framework (e.g., Next.js) if needed |
 | Map | Leaflet 1.9.4 + OpenStreetMap tiles + leaflet.heat 0.2.0 for the heat map (all CDN) | Time-of-day filter on the map |
 | Bike parking data | Snapshot from OpenStreetMap in `data/bike-parking.json` (231 spots, 2026-10-30) | Refresh with `python scripts/update_bike_parking.py` |
-| Report storage | **Supabase** (Postgres) once `js/config.js` has the keys; until then test mode = browser localStorage | Team review page with login |
+| Report storage | **Supabase** (Postgres), connected via the publishable key in `js/config.js`. Empty keys = test mode (browser localStorage) | Team review page with login |
 | AI review | Not built | Server-side call to Claude/ChatGPT API with the name removed |
 | Hosting | Local: `python -m http.server 8000` (from the repo folder, then open http://localhost:8000). Online: GitHub Pages from `main` | Vercel if a server is needed |
 
@@ -270,8 +270,9 @@ Constraints to keep in mind:
 **Next up**
 1. Turn on GitHub Pages so the live site works, and add teammates as repo collaborators.
 2. Time the report form with teammates against the 60-second goal.
-3. **Database — code is written, needs setup:** create the Supabase project, run `supabase/schema.sql`, turn off public sign-ups, paste the URL + anon key into `js/config.js` (steps in `README.md`). Then test with made-up reports.
-   - Already built: anyone can submit (only as `pending`, within 14 days, on campus); nobody can read the reports table through the public API; the map reads the name-free `public_reports` view; team access via `team_members`.
+3. **Database is connected** (Supabase project `tjhbebuqxmknseomnfub`; dashboard access = Veera, invite teammates under Project Settings → General → Manage members).
+   - Working + tested 2026-12-09: site submits to the database; map loads every report; the public key can't read names, set a status, edit, delete, submit >14 days old / in the future / off campus, or read `team_members`.
+   - Note: this project does **not** auto-grant table permissions to the website — every new table/view needs explicit `grant`s (see end of `schema.sql`).
    - Still to build: team review page with login (approve/reject, export CSV for UMPD); spam protection on the form (e.g. Cloudflare Turnstile) before going public; "Add to Home Screen" app manifest.
 4. Resolve the AI-review privacy question (strip names before AI review).
 
@@ -287,6 +288,7 @@ Constraints to keep in mind:
 | 2026-11-04 | Veera / Claude | Added heat map view + Regular/Heat map switch to the campus map |
 | 2026-12-09 | Veera / Claude | Merged `test-ade` (new home/report design + submit animation) into local `main`; fixed Map/Info headers and phone menu; wrote database plan (Next up #3) and UMD-login open question |
 | 2026-12-09 | Veera / Claude | Wrote Supabase database setup (`supabase/schema.sql`) and connected the site (`js/config.js`, `js/common.js`); site stays in test mode until keys are added. Tested with a fake database; SQL not yet run on real Supabase |
+| 2026-12-09 | Veera / Claude | Connected live Supabase project (URL + publishable key in `js/config.js`); added missing table grants to `schema.sql`; tested a real submission + 11 privacy/validation attack checks (all blocked) |
 
 ---
 
